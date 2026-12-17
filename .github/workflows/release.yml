@@ -80,12 +80,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Write optional Morphe signing key
-        if: ${{ secrets.MORPHE_SIGNING_KEY != '' }}
         env:
           MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          printf '%s' "${MORPHE_SIGNING_KEY}" > morphe-signing.key
+          if [[ -n "${MORPHE_SIGNING_KEY}" ]]; then
+            printf '%s' "${MORPHE_SIGNING_KEY}" > morphe-signing.key
+          fi
 
       - name: Build patches bundle and patch list
         env:
