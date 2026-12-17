@@ -1,0 +1,6 @@
+-dontobfuscate
+-dontoptimize
+-keep class io.github.huutien113.extension.zalo.** { *; }
+-keep class org.lsposed.hiddenapibypass.** { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod
+-dontwarn **

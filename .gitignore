@@ -1,0 +1,35 @@
+### Morphe & Signing
+morphe-signing.key
+*.mpp
+*.apk
+*.dex
+*.keystore
+*.jks
+
+### Gradle & Kotlin
+.gradle/
+.kotlin/
+**/build/
+!src/**/build/
+.gradletasknamecache
+gradle-app.setting
+local.properties
+
+### Java & Archives
+*.class
+*.log
+*.jar
+!gradle-wrapper.jar
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+
+### IDEs & Local Docs
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+out/
+docs/
