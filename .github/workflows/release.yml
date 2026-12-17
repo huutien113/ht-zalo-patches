@@ -1,0 +1,159 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (leave empty to use version in gradle.properties, e.g. 1.4.5)"
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "Mark as pre-release"
+        required: false
+        default: false
+        type: boolean
+      notes:
+        description: "Custom release notes (optional; leave empty to auto-generate)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  packages: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build & Publish Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Resolve and validate release version
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION="${INPUT_VERSION//[[:space:]]/}"
+          if [[ -z "${VERSION}" ]]; then
+            VERSION="$(grep -E '^[[:space:]]*version[[:space:]]*=' gradle.properties | head -n1 | cut -d'=' -f2- | tr -d '[:space:]\r')"
+          fi
+          if [[ -z "${VERSION}" ]] || [[ ! "${VERSION}" =~ ^[0-9]+(\.[0-9]+)*(-[a-zA-Z0-9._-]+)?$ ]]; then
+            echo "::error::Invalid version format: '${VERSION}'"
+            exit 1
+          fi
+          TAG="v${VERSION}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "::error::Tag ${TAG} already exists on origin."
+            exit 1
+          fi
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "::error::GitHub Release ${TAG} already exists."
+            exit 1
+          fi
+          {
+            echo "version=${VERSION}"
+            echo "tag=${TAG}"
+            echo "mpp_file=patches/build/libs/patches-${VERSION}.mpp"
+          } >> "${GITHUB_OUTPUT}"
+          echo "Resolved release version=${VERSION} tag=${TAG}"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Write optional Morphe signing key
+        if: ${{ secrets.MORPHE_SIGNING_KEY != '' }}
+        env:
+          MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${MORPHE_SIGNING_KEY}" > morphe-signing.key
+
+      - name: Build patches bundle and patch list
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew :patches:buildAndroid generatePatchesList --no-daemon --console=plain -Pversion="${{ steps.meta.outputs.version }}"
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f morphe-signing.key
+
+      - name: Prepare release notes and verify artifacts
+        id: notes
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          MPP_FILE: ${{ steps.meta.outputs.mpp_file }}
+          CUSTOM_NOTES: ${{ inputs.notes }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ ! -f "${MPP_FILE}" ]]; then
+            echo "::error::Built .mpp file not found at ${MPP_FILE}"
+            exit 1
+          fi
+          if [[ ! -f "patches-list.json" ]]; then
+            echo "::error::patches-list.json not found after build"
+            exit 1
+          fi
+          SHA256="$(sha256sum "${MPP_FILE}" | awk '{print $1}')"
+          PATCH_COUNT="$(python3 -c 'import json; print(len(json.load(open("patches-list.json", encoding="utf-8"))["patches"]))')"
+          NOTES_FILE="${RUNNER_TEMP}/release-notes.md"
+          if [[ -n "${CUSTOM_NOTES}" ]]; then
+            printf '%s\n\n' "${CUSTOM_NOTES}" > "${NOTES_FILE}"
+          else
+            if ! gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+              -f tag_name="${TAG}" \
+              -f target_commitish="${GITHUB_SHA}" \
+              -q .body > "${NOTES_FILE}" 2>/dev/null; then
+              printf 'Release %s\n' "${TAG}" > "${NOTES_FILE}"
+            fi
+            printf '\n' >> "${NOTES_FILE}"
+          fi
+          printf '%s\n' \
+            "### Bundle Info" \
+            "- **Version:** \`${TAG}\`" \
+            "- **Patches:** \`${PATCH_COUNT}\`" \
+            "- **File:** \`patches-${VERSION}.mpp\`" \
+            "- **SHA-256:** \`${SHA256}\`" >> "${NOTES_FILE}"
+          echo "notes_file=${NOTES_FILE}" >> "${GITHUB_OUTPUT}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ARGS=(
+            "${{ steps.meta.outputs.tag }}"
+            "${{ steps.meta.outputs.mpp_file }}"
+            "patches-list.json"
+            "--title" "HT Zalo Patches ${{ steps.meta.outputs.tag }}"
+            "--target" "${{ github.sha }}"
+            "--notes-file" "${{ steps.notes.outputs.notes_file }}"
+          )
+          if [[ "${{ inputs.prerelease }}" == "true" ]]; then
+            ARGS+=("--prerelease")
+          fi
+          gh release create "${ARGS[@]}"
