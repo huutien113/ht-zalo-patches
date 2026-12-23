@@ -2,18 +2,27 @@ package io.github.huutien113.patches.zalo.misc
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import io.github.huutien113.patches.zalo.bypass.bypassSignaturePatch
 import io.github.huutien113.patches.zalo.shared.Constants.COMPATIBILITY_ZALO
 import io.github.huutien113.patches.zalo.shared.activityResultHookPatch
@@ -28,6 +37,9 @@ import io.github.huutien113.patches.zalo.shared.methodUsesFieldName
 import org.w3c.dom.Element
 
 private const val MICROG_HELPER = "Lio/github/huutien113/extension/zalo/misc/MicroGHelper;"
+private const val MAPS_MICROG_HELPER = "Lio/github/huutien113/extension/zalo/misc/MapsMicroGHelper;"
+private const val MAPS_LOCATION_SOURCE = "Lio/github/huutien113/extension/zalo/misc/MapsLocationSource;"
+private const val MAPS_LOAD_FAILED = "Unable to load maps module, maps container context is null"
 private const val MICROG_PACKAGE = "app.revanced.android.gms"
 private const val SPOOFED_PACKAGE_NAME_META = "app.revanced.android.gms.SPOOFED_PACKAGE_NAME"
 private const val SPOOFED_PACKAGE_SIGNATURE_META = "app.revanced.android.gms.SPOOFED_PACKAGE_SIGNATURE"
@@ -288,7 +300,7 @@ private fun formatStaticInvokeReplacement(insn: Instruction, targetMethod: Strin
 @Suppress("unused")
 val microGSupportPatch = bytecodePatch(
     name = "MicroG support",
-    description = "Adds microG-RE support for Google Drive backup and restore without Google Play Services.",
+    description = "Adds microG-RE support for Google Drive backup, restore, and Google Maps without Google Play Services.",
     default = false,
 ) {
     dependsOn(bypassSignaturePatch, activityResultHookPatch, microGManifestPatch)
@@ -302,6 +314,8 @@ val microGSupportPatch = bytecodePatch(
         var getTokenMethodName: String? = null
         var clearTokenClassType: String? = null
         var clearTokenMethodName: String? = null
+        val mapsLoaderTargets = ArrayList<Pair<ClassDef, Method>>()
+        val googleMapClasses = ArrayList<ClassDef>()
 
         classDefForEach { classDef ->
             val classType = classDef.type
@@ -335,7 +349,36 @@ val microGSupportPatch = bytecodePatch(
                     ) {
                         clearTokenClassType = classType
                         clearTokenMethodName = method.name
+                    } else if (method.returnType == "Landroid/content/Context;" &&
+                        method.parameterTypes.size == 2 &&
+                        method.parameterTypes[0].toString() == "Landroid/content/Context;" &&
+                        methodHasAllStrings(
+                            method,
+                            listOf(
+                                "com.google.android.gms.maps_legacy_dynamite",
+                                "com.google.android.gms.maps_core_dynamite",
+                                "com.google.android.gms.maps_dynamite",
+                                MAPS_LOAD_FAILED,
+                            ),
+                        ) == true
+                    ) {
+                        mapsLoaderTargets.add(classDef to method)
                     }
+                }
+                if (AccessFlags.PUBLIC.isSet(method.accessFlags) == true &&
+                    AccessFlags.FINAL.isSet(method.accessFlags) == true &&
+                    AccessFlags.STATIC.isSet(method.accessFlags) == false &&
+                    method.parameterTypes.size == 1 &&
+                    method.parameterTypes[0].toString() == "Lcom/google/android/gms/maps/model/MarkerOptions;" &&
+                    methodHasAllStrings(
+                        method,
+                        listOf(
+                            "MarkerOptions must not be null.",
+                            "com.google.android.gms.maps.model.internal.IMarkerDelegate",
+                        ),
+                    ) == true
+                ) {
+                    googleMapClasses.add(classDef)
                 }
 
                 val impl = method.implementation
@@ -660,6 +703,161 @@ val microGSupportPatch = bytecodePatch(
         }
         if (hookedLauncher == false) {
             error("ZaloLauncherActivity.onCreate(Bundle) not found")
+        }
+
+        if (mapsLoaderTargets.size == 1) {
+            val loaderPair = mapsLoaderTargets[0]
+            val loaderMutClass = mutableClassDefBy(loaderPair.first.type)
+            for (m in loaderMutClass.methods) {
+                if (m.name == loaderPair.second.name &&
+                    m.returnType == loaderPair.second.returnType &&
+                    m.parameterTypes == loaderPair.second.parameterTypes &&
+                    m.implementation != null
+                ) {
+                    val insns = m.implementation!!.instructions.toList()
+                    if (insns.isNotEmpty() == true) {
+                        val first = insns[0]
+                        if (first.opcode == Opcode.SGET_OBJECT && (first is ReferenceInstruction) == true) {
+                            val cacheRef = first.reference
+                            if ((cacheRef is FieldReference) == true &&
+                                cacheRef.definingClass == m.definingClass &&
+                                cacheRef.type == "Landroid/content/Context;"
+                            ) {
+                                val reg = (first as OneRegisterInstruction).registerA
+                                var failIdx = -1
+                                var storeCount = 0
+                                var lastStoreIdx = -1
+                                for (idx in 0 until insns.size) {
+                                    val ins = insns[idx]
+                                    if (failIdx < 0 && (ins is ReferenceInstruction) == true) {
+                                        val sRef = ins.reference
+                                        if ((sRef is StringReference) == true && sRef.string == MAPS_LOAD_FAILED) {
+                                            failIdx = idx
+                                        }
+                                    }
+                                    if (ins.opcode == Opcode.SPUT_OBJECT && (ins is ReferenceInstruction) == true) {
+                                        val fRef = ins.reference
+                                        if ((fRef is FieldReference) == true &&
+                                            fRef.definingClass == cacheRef.definingClass &&
+                                            fRef.name == cacheRef.name &&
+                                            fRef.type == cacheRef.type
+                                        ) {
+                                            storeCount = storeCount + 1
+                                            lastStoreIdx = idx
+                                        }
+                                    }
+                                }
+                                if (reg < 16 && storeCount == 1 && failIdx >= 0 && lastStoreIdx < failIdx) {
+                                    val fieldText = "${cacheRef.definingClass}->${cacheRef.name}:${cacheRef.type}"
+                                    m.addInstructionsWithLabels(
+                                        0,
+                                        """
+                                        sget-object v$reg, $fieldText
+                                        if-nez v$reg, :ht_maps_original
+                                        invoke-static {p0}, $MAPS_MICROG_HELPER->getMapsContext(Landroid/content/Context;)Landroid/content/Context;
+                                        move-result-object v$reg
+                                        if-eqz v$reg, :ht_maps_original
+                                        sput-object v$reg, $fieldText
+                                        return-object v$reg
+                                        """.trimIndent(),
+                                        ExternalLabel("ht_maps_original", first),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    break
+                }
+            }
+        }
+
+        if (googleMapClasses.size == 1) {
+            val mapDef = googleMapClasses[0]
+            val mapMutClass = mutableClassDefBy(mapDef.type)
+            var ctorCount = 0
+            for (m in mapDef.methods) {
+                if (m.name == "<init>") {
+                    ctorCount = ctorCount + 1
+                }
+            }
+            if (ctorCount == 1) {
+                for (m in mapMutClass.methods) {
+                    if (m.name == "<init>" &&
+                        m.returnType == "V" &&
+                        m.parameterTypes.size == 1 &&
+                        m.implementation != null &&
+                        m.implementation!!.tryBlocks.isEmpty() == true
+                    ) {
+                        val delegateType = m.parameterTypes[0].toString()
+                        var isIInterface = false
+                        var currType: String? = delegateType
+                        while (currType != null && currType != "Ljava/lang/Object;") {
+                            val currDef = classDefByOrNull(currType)
+                            if (currDef == null) {
+                                break
+                            }
+                            if (currDef.interfaces.contains("Landroid/os/IInterface;") == true) {
+                                isIInterface = true
+                                break
+                            }
+                            currType = currDef.superclass
+                        }
+                        if (isIInterface == true) {
+                            val insns = m.implementation!!.instructions.toList()
+                            var returnCount = 0
+                            var returnIdx = -1
+                            for (idx in 0 until insns.size) {
+                                if (insns[idx].opcode == Opcode.RETURN_VOID) {
+                                    returnCount = returnCount + 1
+                                    returnIdx = idx
+                                }
+                            }
+                            if (returnCount == 1 && returnIdx >= 0) {
+                                m.addInstructions(
+                                    returnIdx,
+                                    "invoke-static {p1}, $MAPS_LOCATION_SOURCE->install(Ljava/lang/Object;)V",
+                                )
+                            }
+                        }
+                        break
+                    }
+                }
+            }
+
+            for (m in mapMutClass.methods) {
+                if (AccessFlags.PUBLIC.isSet(m.accessFlags) == true &&
+                    AccessFlags.FINAL.isSet(m.accessFlags) == true &&
+                    m.returnType == "Landroid/location/Location;" &&
+                    m.parameterTypes.isEmpty() == true &&
+                    methodHasAllLiterals(m, listOf(0x17L)) == true &&
+                    methodUsesFieldName(m, "CREATOR") == true &&
+                    m.implementation != null
+                ) {
+                    val impl = m.implementation!!
+                    val tryBlocks = impl.tryBlocks
+                    if (tryBlocks.size == 1 &&
+                        tryBlocks[0].exceptionHandler.exceptionType == "Landroid/os/RemoteException;" &&
+                        impl.registerCount >= 1
+                    ) {
+                        val tryBlock = tryBlocks[0]
+                        val handlerIdx = impl.instructions.size
+                        m.addInstructions(
+                            handlerIdx,
+                            """
+                            const/4 v0, 0x0
+                            return-object v0
+                            """.trimIndent(),
+                        )
+                        impl.addCatch(
+                            "Ljava/lang/RuntimeException;",
+                            tryBlock.start,
+                            tryBlock.end,
+                            impl.newLabelForIndex(handlerIdx),
+                        )
+                    }
+                    break
+                }
+            }
         }
     }
 }

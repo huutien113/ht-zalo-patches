@@ -772,7 +772,7 @@ public final class AntiRecallHelper
                     if (text.contains("msgactionundo") == true
                         || text.contains("tin nhắn đã được thu hồi") == true
                         || text.contains("xem tin nhắn bị thu hồi") == true
-                        || text.contains("tin nhắn này đã bị người gửi thu hồi") == true
+                        || text.contains("tin nhắn này đã được thu hồi") == true
                         || text.contains("tin nhắn này đã được bạn thu hồi") == true
                         || text.contains("message recalled") == true
                         || text.contains("this message was recalled") == true

@@ -8,10 +8,12 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import io.github.huutien113.patches.zalo.bypass.bypassSignaturePatch
+import io.github.huutien113.patches.zalo.settings.settingsPatch
 import io.github.huutien113.patches.zalo.shared.Constants.COMPATIBILITY_ZALO
 import io.github.huutien113.patches.zalo.shared.addBeforeAllObjectReturns
 import io.github.huutien113.patches.zalo.shared.methodHasAllStrings
 import io.github.huutien113.patches.zalo.shared.methodLocalCount
+import io.github.huutien113.patches.zalo.shared.registerDynamicSettingPatch
 
 private const val UI_HELPER_CLASS = "Lio/github/huutien113/extension/zalo/ui/UiTweaksHelper;"
 private const val CONVERSATION_TYPE = "Lcom/zing/zalo/data/chat/model/tabmessage/Conversation;"
@@ -23,10 +25,11 @@ val hidePersonalPromotionsPatch = bytecodePatch(
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_ZALO)
-    dependsOn(bypassSignaturePatch)
+    dependsOn(bypassSignaturePatch, settingsPatch)
     extendWith("extensions/zalo.mpe")
 
     execute {
+        registerDynamicSettingPatch("hide_personal_promotions")
         val tabMeTargets = ArrayList<Pair<ClassDef, Method>>()
         val zStyleConvoTargets = ArrayList<Pair<ClassDef, Method>>()
 

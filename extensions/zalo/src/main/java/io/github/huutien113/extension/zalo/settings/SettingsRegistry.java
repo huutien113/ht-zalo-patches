@@ -8,7 +8,9 @@ import java.util.List;
 
 import io.github.huutien113.extension.zalo.ZaloConfig;
 import io.github.huutien113.extension.zalo.ZaloStrings;
+import io.github.huutien113.extension.zalo.chat.ScheduledMessageHelper;
 import io.github.huutien113.extension.zalo.media.CustomRingtoneHelper;
+import io.github.huutien113.extension.zalo.messages.OfficialAccountsHelper;
 import io.github.huutien113.extension.zalo.privacy.PrivacyHookHelper;
 import io.github.huutien113.extension.zalo.ui.AccentColorDialog;
 import io.github.huutien113.extension.zalo.ui.CallRecordingsDialog;
@@ -530,6 +532,20 @@ public final class SettingsRegistry
                 )
             );
         }
+        if (isPatchEnabled("view_online_privately") == true)
+        {
+            statusItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_HIDE_ONLINE_PRIVATELY,
+                    ZaloStrings.tr(context, "hideOnlinePrivatelyTitle"),
+                    ZaloStrings.tr(context, "hideOnlinePrivatelyDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+        }
         if (isPatchEnabled("open_links_externally") == true)
         {
             statusItems.add(
@@ -657,7 +673,93 @@ public final class SettingsRegistry
             );
         }
 
+
+        if (isPatchEnabled("call_recorder") == true || isPatchEnabled("group_call_recording") == true)
+        {
+            ArrayList<FeatureItem> recorderItems = new ArrayList<FeatureItem>();
+            if (isPatchEnabled("call_recorder") == true)
+            {
+                recorderItems.add(
+                    new FeatureItem(
+                        TYPE_SWITCH,
+                        ZaloConfig.KEY_ENABLE_CALL_RECORDING,
+                        ZaloStrings.tr(context, "enableCallRecordingTitle"),
+                        ZaloStrings.tr(context, "enableCallRecordingDesc"),
+                        false,
+                        false,
+                        null
+                    )
+                );
+            }
+            if (isPatchEnabled("group_call_recording") == true)
+            {
+                recorderItems.add(
+                    new FeatureItem(
+                        TYPE_SWITCH,
+                        ZaloConfig.KEY_ENABLE_GROUP_CALL_RECORDING,
+                        ZaloStrings.tr(context, "enableGroupCallRecordingTitle"),
+                        ZaloStrings.tr(context, "enableGroupCallRecordingDesc"),
+                        false,
+                        false,
+                        null
+                    )
+                );
+            }
+            recorderItems.add(
+                new FeatureItem(
+                    TYPE_OPTION,
+                    "",
+                    ZaloStrings.tr(context, "openCallRecordingsTitle"),
+                    ZaloStrings.tr(context, "openCallRecordingsDesc"),
+                    false,
+                    false,
+                    new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            CallRecordingsDialog.show(context);
+                        }
+                    }
+                )
+            );
+            ArrayList<SubCategory> recorderSubs = new ArrayList<SubCategory>();
+            recorderSubs.add(new SubCategory(ZaloStrings.tr(context, "callRecordingSubCategoryTitle"), recorderItems));
+            categories.add(
+                new Category(
+                    "call_recording",
+                    ZaloStrings.tr(context, "callRecordingCategoryTitle"),
+                    ZaloStrings.tr(context, "callRecordingCategoryDesc"),
+                    recorderSubs
+                )
+            );
+        }
+
+
         ArrayList<SubCategory> chatSubs = new ArrayList<SubCategory>();
+        if (isPatchEnabled("scheduled_messages") == true)
+        {
+            ArrayList<FeatureItem> schedItems = new ArrayList<FeatureItem>();
+            schedItems.add(
+                new FeatureItem(
+                    TYPE_OPTION,
+                    "",
+                    ZaloStrings.tr(context, "scheduledMessagesTitle"),
+                    ZaloStrings.tr(context, "scheduledMessagesDesc"),
+                    false,
+                    false,
+                    new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            ScheduledMessageHelper.openManageDialog(context);
+                        }
+                    }
+                )
+            );
+            chatSubs.add(new SubCategory(ZaloStrings.tr(context, "scheduledMessagesTitle"), schedItems));
+        }
         ArrayList<FeatureItem> antiRecallItems = new ArrayList<FeatureItem>();
         if (isPatchEnabled("anti_recall_delete") == true)
         {
@@ -751,20 +853,6 @@ public final class SettingsRegistry
                 )
             );
         }
-        if (isPatchEnabled("video_call_volume") == true)
-        {
-            effectsItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_VIDEO_CALL_VOLUME,
-                    ZaloStrings.tr(context, "videoCallVolumeTitle"),
-                    ZaloStrings.tr(context, "videoCallVolumeDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-        }
         if (isPatchEnabled("text_reaction_sticker") == true)
         {
             effectsItems.add(
@@ -785,6 +873,20 @@ public final class SettingsRegistry
                     ZaloStrings.tr(context, "sendPhotoStickerTitle"),
                     ZaloStrings.tr(context, "sendPhotoStickerDesc"),
                     false,
+                    false,
+                    null
+                )
+            );
+        }
+        if (isPatchEnabled("rich_text_formatting") == true)
+        {
+            effectsItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_RICH_TEXT_FORMATTING,
+                    ZaloStrings.tr(context, "richTextFormattingTitle"),
+                    ZaloStrings.tr(context, "richTextFormattingDesc"),
+                    true,
                     false,
                     null
                 )
@@ -842,6 +944,66 @@ public final class SettingsRegistry
                 )
             );
             chatSubs.add(new SubCategory(ZaloStrings.tr(context, "mediaQualitySubCategoryTitle"), qualityItems));
+        }
+        if (isPatchEnabled("improve_camera_capture") == true)
+        {
+            ArrayList<FeatureItem> cameraItems = new ArrayList<FeatureItem>();
+            cameraItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_CAMERA_REAL_PHOTO,
+                    ZaloStrings.tr(context, "cameraRealPhotoTitle"),
+                    ZaloStrings.tr(context, "cameraRealPhotoDesc"),
+                    true,
+                    false,
+                    null
+                )
+            );
+            cameraItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_CAMERA_MAX_QUALITY,
+                    ZaloStrings.tr(context, "cameraMaxQualityTitle"),
+                    ZaloStrings.tr(context, "cameraMaxQualityDesc"),
+                    true,
+                    false,
+                    null
+                )
+            );
+            chatSubs.add(new SubCategory(ZaloStrings.tr(context, "cameraSubCategoryTitle"), cameraItems));
+        }
+        ArrayList<FeatureItem> mediaExtraItems = new ArrayList<FeatureItem>();
+        if (isPatchEnabled("strip_exif_lossless") == true)
+        {
+            mediaExtraItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_STRIP_EXIF_LOSSLESS,
+                    ZaloStrings.tr(context, "stripExifTitle"),
+                    ZaloStrings.tr(context, "stripExifDesc"),
+                    true,
+                    false,
+                    null
+                )
+            );
+        }
+        if (isPatchEnabled("max_video_quality") == true)
+        {
+            mediaExtraItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_MAX_VIDEO_QUALITY,
+                    ZaloStrings.tr(context, "maxVideoQualityTitle"),
+                    ZaloStrings.tr(context, "maxVideoQualityDesc"),
+                    true,
+                    false,
+                    null
+                )
+            );
+        }
+        if (mediaExtraItems.isEmpty() == false)
+        {
+            chatSubs.add(new SubCategory(ZaloStrings.tr(context, "mediaQualitySubCategoryTitle"), mediaExtraItems));
         }
         if (isPatchEnabled("download_media") == true)
         {
@@ -961,105 +1123,17 @@ public final class SettingsRegistry
             );
             chatSubs.add(new SubCategory(ZaloStrings.tr(context, "disappearingMessagesSubCategoryTitle"), ttlItems));
         }
-        if (chatSubs.isEmpty() == false)
+        if (isPatchEnabled("multi_select_limit") == true)
         {
-            categories.add(
-                new Category(
-                    "chat",
-                    ZaloStrings.tr(context, "msgAndConverCategoryTitle"),
-                    ZaloStrings.tr(context, "msgAndConverCategoryDesc"),
-                    chatSubs
-                )
-            );
-        }
-
-        ArrayList<FeatureItem> notiItems = new ArrayList<FeatureItem>();
-        if (isPatchEnabled("mute_mention_all") == true)
-        {
-            notiItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_MUTE_MENTION_ALL,
-                    ZaloStrings.tr(context, "muteMentionAllTitle"),
-                    ZaloStrings.tr(context, "muteMentionAllDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-        }
-        if (isPatchEnabled("notification_enhancements") == true)
-        {
-            notiItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_PROMO_NOTIFICATION_FILTER,
-                    ZaloStrings.tr(context, "promoNotificationFilterTitle"),
-                    ZaloStrings.tr(context, "promoNotificationFilterDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-            notiItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_STRANGER_NOTIFICATIONS,
-                    ZaloStrings.tr(context, "strangerNotificationsTitle"),
-                    ZaloStrings.tr(context, "strangerNotificationsDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-            notiItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_HIDE_CALL_HANGUP_TOAST,
-                    ZaloStrings.tr(context, "hideCallHangupToastTitle"),
-                    ZaloStrings.tr(context, "hideCallHangupToastDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-            notiItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_NOTIFICATION_MARK_READ,
-                    ZaloStrings.tr(context, "notificationMarkReadTitle"),
-                    ZaloStrings.tr(context, "notificationMarkReadDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-        }
-        if (notiItems.isEmpty() == false)
-        {
-            ArrayList<SubCategory> notiSubs = new ArrayList<SubCategory>();
-            notiSubs.add(new SubCategory(ZaloStrings.tr(context, "notificationsSubCategoryTitle"), notiItems));
-            categories.add(
-                new Category(
-                    "notifications",
-                    ZaloStrings.tr(context, "notificationsCategoryTitle"),
-                    ZaloStrings.tr(context, "notificationsCategoryDesc"),
-                    notiSubs
-                )
-            );
-        }
-
-        if (isPatchEnabled("fake_group_role") == true)
-        {
-            BooleanProvider fakeRoleProvider = new BooleanProvider()
+            BooleanProvider multiSelectEnabledProvider = new BooleanProvider()
             {
                 @Override
                 public boolean get()
                 {
-                    return ZaloConfig.getBoolean(ZaloConfig.KEY_ENABLE_FAKE_GROUP_ROLE, false);
+                    return ZaloConfig.getBoolean(ZaloConfig.KEY_ENABLE_MULTI_SELECT_LIMIT, false);
                 }
             };
-            OnBooleanChanged refreshRoleViews = new OnBooleanChanged()
+            OnBooleanChanged refreshMultiSelectViews = new OnBooleanChanged()
             {
                 @Override
                 public void onChanged(boolean value)
@@ -1067,51 +1141,47 @@ public final class SettingsRegistry
                     SettingsBridge.refreshFeatureViews();
                 }
             };
-            ArrayList<FeatureItem> groupRoleItems = new ArrayList<FeatureItem>();
-            groupRoleItems.add(
+            ArrayList<FeatureItem> limitItems = new ArrayList<FeatureItem>();
+            limitItems.add(
                 new FeatureItem(
                     TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_FAKE_GROUP_ROLE,
-                    ZaloStrings.tr(context, "fakeGroupRoleTitle"),
-                    ZaloStrings.tr(context, "fakeGroupRoleDesc"),
+                    ZaloConfig.KEY_ENABLE_MULTI_SELECT_LIMIT,
+                    ZaloStrings.tr(context, "multiSelectEnableTitle"),
+                    ZaloStrings.tr(context, "multiSelectEnableDesc"),
                     false,
-                    false,
+                    true,
                     null,
                     null,
                     null,
                     null,
-                    refreshRoleViews
+                    refreshMultiSelectViews
                 )
             );
-            groupRoleItems.add(
+            limitItems.add(
                 new FeatureItem(
                     TYPE_OPTION,
                     "",
-                    ZaloStrings.tr(context, "fakeRoleTitle"),
-                    ZaloStrings.tr(context, "roleAdmin"),
+                    ZaloStrings.tr(context, "multiSelectMaxPhotosTitle"),
+                    ZaloStrings.tr(context, "multiSelectMaxPhotosDesc"),
                     false,
-                    false,
+                    true,
                     new Runnable()
                     {
                         @Override
                         public void run()
                         {
-                            String[] labels = new String[]
-                            {
-                                ZaloStrings.tr(context, "roleAdmin"),
-                                ZaloStrings.tr(context, "roleOwner")
-                            };
-                            SettingsBridge.showSingleChoiceDialog(
+                            SettingsBridge.showNumberInputDialog(
                                 context,
-                                ZaloStrings.tr(context, "fakeRoleTitle"),
-                                labels,
-                                ZaloConfig.getFakeGroupRoleLevel(),
-                                new SettingsBridge.IntCallback()
+                                ZaloStrings.tr(context, "multiSelectMaxPhotosTitle"),
+                                ZaloStrings.tr(context, "multiSelectMaxPhotosDesc"),
+                                (long) ZaloConfig.getMaxPhotoSelectLimit(),
+                                1L,
+                                new SettingsBridge.LongCallback()
                                 {
                                     @Override
-                                    public void onSelected(int value)
+                                    public void onSelected(long value)
                                     {
-                                        ZaloConfig.setFakeGroupRoleLevel(value);
+                                        ZaloConfig.setMaxPhotoSelectLimit((int) value);
                                         SettingsBridge.refreshFeatureViews();
                                     }
                                 }
@@ -1124,28 +1194,73 @@ public final class SettingsRegistry
                         @Override
                         public String get()
                         {
-                            if (ZaloConfig.getFakeGroupRoleLevel() == 1)
-                            {
-                                return ZaloStrings.tr(context, "roleOwner");
-                            }
-                            return ZaloStrings.tr(context, "roleAdmin");
+                            return String.valueOf(ZaloConfig.getMaxPhotoSelectLimit());
                         }
                     },
-                    fakeRoleProvider,
+                    multiSelectEnabledProvider,
                     null
                 )
             );
-            ArrayList<SubCategory> groupSubs = new ArrayList<SubCategory>();
-            groupSubs.add(new SubCategory(ZaloStrings.tr(context, "groupRoleSubCategoryTitle"), groupRoleItems));
+            limitItems.add(
+                new FeatureItem(
+                    TYPE_OPTION,
+                    "",
+                    ZaloStrings.tr(context, "multiSelectMaxMessagesTitle"),
+                    ZaloStrings.tr(context, "multiSelectMaxMessagesDesc"),
+                    false,
+                    true,
+                    new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            SettingsBridge.showNumberInputDialog(
+                                context,
+                                ZaloStrings.tr(context, "multiSelectMaxMessagesTitle"),
+                                ZaloStrings.tr(context, "multiSelectMaxMessagesDesc"),
+                                (long) ZaloConfig.getMaxMessageSelectLimit(),
+                                1L,
+                                new SettingsBridge.LongCallback()
+                                {
+                                    @Override
+                                    public void onSelected(long value)
+                                    {
+                                        ZaloConfig.setMaxMessageSelectLimit((int) value);
+                                        SettingsBridge.refreshFeatureViews();
+                                    }
+                                }
+                            );
+                        }
+                    },
+                    null,
+                    new StringProvider()
+                    {
+                        @Override
+                        public String get()
+                        {
+                            return String.valueOf(ZaloConfig.getMaxMessageSelectLimit());
+                        }
+                    },
+                    multiSelectEnabledProvider,
+                    null
+                )
+            );
+            chatSubs.add(new SubCategory(ZaloStrings.tr(context, "multiSelectSubCategoryTitle"), limitItems));
+        }
+
+
+        if (chatSubs.isEmpty() == false)
+        {
             categories.add(
                 new Category(
-                    "group",
-                    ZaloStrings.tr(context, "groupCategoryTitle"),
-                    ZaloStrings.tr(context, "groupCategoryDesc"),
-                    groupSubs
+                    "chat",
+                    ZaloStrings.tr(context, "msgAndConverCategoryTitle"),
+                    ZaloStrings.tr(context, "msgAndConverCategoryDesc"),
+                    chatSubs
                 )
             );
         }
+
 
         ArrayList<SubCategory> uiSubs = new ArrayList<SubCategory>();
         ArrayList<FeatureItem> chatListItems = new ArrayList<FeatureItem>();
@@ -1526,16 +1641,107 @@ public final class SettingsRegistry
             uiSubs.add(new SubCategory(ZaloStrings.tr(context, "liquidGlassSubCategoryTitle"), glassItems));
         }
 
-        if (uiSubs.isEmpty() == false)
+        if (isPatchEnabled("hide_feed_zalo_video") == true)
         {
-            categories.add(
-                new Category(
-                    "ui",
-                    ZaloStrings.tr(context, "uiCategoryTitle"),
-                    ZaloStrings.tr(context, "uiCategoryDesc"),
-                    uiSubs
+            ArrayList<FeatureItem> feedItems = new ArrayList<FeatureItem>();
+            feedItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_HIDE_FEED_ZALO_VIDEO,
+                    ZaloStrings.tr(context, "hideFeedZaloVideoTitle"),
+                    ZaloStrings.tr(context, "hideFeedZaloVideoDesc"),
+                    true,
+                    false,
+                    null
                 )
             );
+            uiSubs.add(new SubCategory(ZaloStrings.tr(context, "hideFeedZaloVideoTitle"), feedItems));
+        }
+
+
+        if (isPatchEnabled("hide_official_accounts") == true)
+        {
+            ArrayList<FeatureItem> oaItems = new ArrayList<FeatureItem>();
+            oaItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_HIDE_ALL_OA,
+                    ZaloStrings.tr(context, "oaHideAllTitle"),
+                    ZaloStrings.tr(context, "oaHideAllDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+            oaItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_MUTE_OA_NOTIFICATIONS,
+                    ZaloStrings.tr(context, "oaMuteNotiTitle"),
+                    ZaloStrings.tr(context, "oaMuteNotiDesc"),
+                    true,
+                    false,
+                    null
+                )
+            );
+            oaItems.add(
+                new FeatureItem(
+                    TYPE_OPTION,
+                    "",
+                    ZaloStrings.tr(context, "oaManageListTitle"),
+                    ZaloStrings.tr(context, "oaManageListDesc"),
+                    false,
+                    false,
+                    new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            OfficialAccountsHelper.openManageDialog(context);
+                        }
+                    }
+                )
+            );
+            uiSubs.add(new SubCategory(ZaloStrings.tr(context, "oaSubCategoryTitle"), oaItems));
+        }
+
+        if (isPatchEnabled("hide_personal_promotions") == true)
+        {
+            ArrayList<FeatureItem> promoItems = new ArrayList<FeatureItem>();
+            promoItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_HIDE_PROMO_ZCLOUD,
+                    ZaloStrings.tr(context, "hidePromoZCloudTitle"),
+                    ZaloStrings.tr(context, "hidePromoZCloudDesc"),
+                    true,
+                    true,
+                    null
+                )
+            );
+            promoItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_HIDE_PROMO_ZSTYLE,
+                    ZaloStrings.tr(context, "hidePromoZStyleTitle"),
+                    ZaloStrings.tr(context, "hidePromoZStyleDesc"),
+                    true,
+                    true,
+                    null
+                )
+            );
+            promoItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_HIDE_PROMO_BA,
+                    ZaloStrings.tr(context, "hidePromoBATitle"),
+                    ZaloStrings.tr(context, "hidePromoBADesc"),
+                    true,
+                    true,
+                    null
+                )
+            );
+            uiSubs.add(new SubCategory(ZaloStrings.tr(context, "personalPromosSubCategoryTitle"), promoItems));
         }
 
         if (isPatchEnabled("custom_background") == true)
@@ -1729,17 +1935,284 @@ public final class SettingsRegistry
                     null
                 )
             );
-            ArrayList<SubCategory> bgSubs = new ArrayList<SubCategory>();
-            bgSubs.add(new SubCategory(ZaloStrings.tr(context, "backgroundImagesSubCategoryTitle"), bgItems));
+            uiSubs.add(new SubCategory(ZaloStrings.tr(context, "backgroundImagesSubCategoryTitle"), bgItems));
+
+        }
+
+
+
+        if (uiSubs.isEmpty() == false)
+        {
             categories.add(
                 new Category(
-                    "background",
-                    ZaloStrings.tr(context, "backgroundCategoryTitle"),
-                    ZaloStrings.tr(context, "backgroundCategoryDesc"),
-                    bgSubs
+                    "ui",
+                    ZaloStrings.tr(context, "uiCategoryTitle"),
+                    ZaloStrings.tr(context, "uiCategoryDesc"),
+                    uiSubs
                 )
             );
         }
+
+
+        ArrayList<FeatureItem> notiItems = new ArrayList<FeatureItem>();
+        if (isPatchEnabled("mute_mention_all") == true)
+        {
+            notiItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_MUTE_MENTION_ALL,
+                    ZaloStrings.tr(context, "muteMentionAllTitle"),
+                    ZaloStrings.tr(context, "muteMentionAllDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+        }
+        if (isPatchEnabled("video_call_volume") == true)
+        {
+            notiItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_VIDEO_CALL_VOLUME,
+                    ZaloStrings.tr(context, "videoCallVolumeTitle"),
+                    ZaloStrings.tr(context, "videoCallVolumeDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+        }
+        if (isPatchEnabled("notification_enhancements") == true)
+        {
+            notiItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_PROMO_NOTIFICATION_FILTER,
+                    ZaloStrings.tr(context, "promoNotificationFilterTitle"),
+                    ZaloStrings.tr(context, "promoNotificationFilterDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+            notiItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_STRANGER_NOTIFICATIONS,
+                    ZaloStrings.tr(context, "strangerNotificationsTitle"),
+                    ZaloStrings.tr(context, "strangerNotificationsDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+            notiItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_HIDE_CALL_HANGUP_TOAST,
+                    ZaloStrings.tr(context, "hideCallHangupToastTitle"),
+                    ZaloStrings.tr(context, "hideCallHangupToastDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+            notiItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_NOTIFICATION_MARK_READ,
+                    ZaloStrings.tr(context, "notificationMarkReadTitle"),
+                    ZaloStrings.tr(context, "notificationMarkReadDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+            notiItems.add(
+                new FeatureItem(
+                    TYPE_OPTION,
+                    "",
+                    ZaloStrings.tr(context, "notificationCooldownTitle"),
+                    ZaloStrings.tr(context, "notificationCooldownDesc"),
+                    false,
+                    false,
+                    new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            final int[] values = new int[] { 0, 5, 10, 30, 60 };
+                            String[] labels = new String[]
+                            {
+                                ZaloStrings.tr(context, "notificationCooldownOff"),
+                                "5s",
+                                "10s",
+                                "30s",
+                                "60s"
+                            };
+                            int current = ZaloConfig.getNotificationCooldownSeconds();
+                            int selectedIndex = 0;
+                            for (int i = 0; i < values.length; i = i + 1)
+                            {
+                                if (values[i] == current)
+                                {
+                                    selectedIndex = i;
+                                    break;
+                                }
+                            }
+                            SettingsBridge.showSingleChoiceDialog(
+                                context,
+                                ZaloStrings.tr(context, "notificationCooldownTitle"),
+                                labels,
+                                selectedIndex,
+                                new SettingsBridge.IntCallback()
+                                {
+                                    @Override
+                                    public void onSelected(int index)
+                                    {
+                                        if (index >= 0 && index < values.length)
+                                        {
+                                            ZaloConfig.setNotificationCooldownSeconds(values[index]);
+                                            SettingsBridge.refreshFeatureViews();
+                                        }
+                                    }
+                                }
+                            );
+                        }
+                    },
+                    null,
+                    new StringProvider()
+                    {
+                        @Override
+                        public String get()
+                        {
+                            int sec = ZaloConfig.getNotificationCooldownSeconds();
+                            if (sec <= 0)
+                            {
+                                return ZaloStrings.tr(context, "notificationCooldownOff");
+                            }
+                            return String.valueOf(sec) + "s";
+                        }
+                    },
+                    null,
+                    null
+                )
+            );
+        }
+        if (notiItems.isEmpty() == false)
+        {
+            ArrayList<SubCategory> notiSubs = new ArrayList<SubCategory>();
+            notiSubs.add(new SubCategory(ZaloStrings.tr(context, "notificationsSubCategoryTitle"), notiItems));
+            categories.add(
+                new Category(
+                    "notifications",
+                    ZaloStrings.tr(context, "notificationsCategoryTitle"),
+                    ZaloStrings.tr(context, "notificationsCategoryDesc"),
+                    notiSubs
+                )
+            );
+        }
+
+
+        if (isPatchEnabled("fake_group_role") == true)
+        {
+            BooleanProvider fakeRoleProvider = new BooleanProvider()
+            {
+                @Override
+                public boolean get()
+                {
+                    return ZaloConfig.getBoolean(ZaloConfig.KEY_ENABLE_FAKE_GROUP_ROLE, false);
+                }
+            };
+            OnBooleanChanged refreshRoleViews = new OnBooleanChanged()
+            {
+                @Override
+                public void onChanged(boolean value)
+                {
+                    SettingsBridge.refreshFeatureViews();
+                }
+            };
+            ArrayList<FeatureItem> groupRoleItems = new ArrayList<FeatureItem>();
+            groupRoleItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_FAKE_GROUP_ROLE,
+                    ZaloStrings.tr(context, "fakeGroupRoleTitle"),
+                    ZaloStrings.tr(context, "fakeGroupRoleDesc"),
+                    false,
+                    false,
+                    null,
+                    null,
+                    null,
+                    null,
+                    refreshRoleViews
+                )
+            );
+            groupRoleItems.add(
+                new FeatureItem(
+                    TYPE_OPTION,
+                    "",
+                    ZaloStrings.tr(context, "fakeRoleTitle"),
+                    ZaloStrings.tr(context, "roleAdmin"),
+                    false,
+                    false,
+                    new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            String[] labels = new String[]
+                            {
+                                ZaloStrings.tr(context, "roleAdmin"),
+                                ZaloStrings.tr(context, "roleOwner")
+                            };
+                            SettingsBridge.showSingleChoiceDialog(
+                                context,
+                                ZaloStrings.tr(context, "fakeRoleTitle"),
+                                labels,
+                                ZaloConfig.getFakeGroupRoleLevel(),
+                                new SettingsBridge.IntCallback()
+                                {
+                                    @Override
+                                    public void onSelected(int value)
+                                    {
+                                        ZaloConfig.setFakeGroupRoleLevel(value);
+                                        SettingsBridge.refreshFeatureViews();
+                                    }
+                                }
+                            );
+                        }
+                    },
+                    null,
+                    new StringProvider()
+                    {
+                        @Override
+                        public String get()
+                        {
+                            if (ZaloConfig.getFakeGroupRoleLevel() == 1)
+                            {
+                                return ZaloStrings.tr(context, "roleOwner");
+                            }
+                            return ZaloStrings.tr(context, "roleAdmin");
+                        }
+                    },
+                    fakeRoleProvider,
+                    null
+                )
+            );
+            ArrayList<SubCategory> groupSubs = new ArrayList<SubCategory>();
+            groupSubs.add(new SubCategory(ZaloStrings.tr(context, "groupRoleSubCategoryTitle"), groupRoleItems));
+            categories.add(
+                new Category(
+                    "group",
+                    ZaloStrings.tr(context, "groupCategoryTitle"),
+                    ZaloStrings.tr(context, "groupCategoryDesc"),
+                    groupSubs
+                )
+            );
+        }
+
 
         if (isPatchEnabled("custom_call_ringtone") == true)
         {
@@ -1853,49 +2326,6 @@ public final class SettingsRegistry
             );
         }
 
-        if (isPatchEnabled("call_recorder") == true)
-        {
-            ArrayList<FeatureItem> recorderItems = new ArrayList<FeatureItem>();
-            recorderItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_CALL_RECORDING,
-                    ZaloStrings.tr(context, "enableCallRecordingTitle"),
-                    ZaloStrings.tr(context, "enableCallRecordingDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-            recorderItems.add(
-                new FeatureItem(
-                    TYPE_OPTION,
-                    "",
-                    ZaloStrings.tr(context, "openCallRecordingsTitle"),
-                    ZaloStrings.tr(context, "openCallRecordingsDesc"),
-                    false,
-                    false,
-                    new Runnable()
-                    {
-                        @Override
-                        public void run()
-                        {
-                            CallRecordingsDialog.show(context);
-                        }
-                    }
-                )
-            );
-            ArrayList<SubCategory> recorderSubs = new ArrayList<SubCategory>();
-            recorderSubs.add(new SubCategory(ZaloStrings.tr(context, "callRecordingSubCategoryTitle"), recorderItems));
-            categories.add(
-                new Category(
-                    "call_recording",
-                    ZaloStrings.tr(context, "callRecordingCategoryTitle"),
-                    ZaloStrings.tr(context, "callRecordingCategoryDesc"),
-                    recorderSubs
-                )
-            );
-        }
 
         ArrayList<SubCategory> backupSubs = new ArrayList<SubCategory>();
         if (isPatchEnabled("backup_interval") == true)
@@ -2048,6 +2478,7 @@ public final class SettingsRegistry
                 )
             );
         }
+
 
         return categories;
     }

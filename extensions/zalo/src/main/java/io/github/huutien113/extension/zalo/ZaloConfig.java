@@ -104,6 +104,27 @@ public final class ZaloConfig
     public static final String KEY_ENABLE_CUSTOM_RINGTONE = "enable_custom_ringtone";
     public static final String KEY_SELECTED_RINGTONE = "selected_ringtone";
     public static final String KEY_ENABLE_CALL_RECORDING = "enable_call_recording";
+    public static final String KEY_ENABLE_GROUP_CALL_RECORDING = "enable_group_call_recording";
+    public static final String KEY_HIDE_FEED_ZALO_VIDEO = "hide_feed_zalo_video";
+    public static final String KEY_CAMERA_REAL_PHOTO = "camera_real_photo";
+    public static final String KEY_CAMERA_MAX_QUALITY = "camera_max_quality";
+    public static final String KEY_NOTIFICATION_COOLDOWN_SECONDS = "notification_cooldown_seconds";
+    public static final String KEY_HIDE_ALL_OA = "hide_all_oa";
+    public static final String KEY_MUTE_OA_NOTIFICATIONS = "mute_oa_notifications";
+    public static final String KEY_OA_BLOCKED_UIDS = "oa_blocked_uids";
+    public static final String KEY_OA_WHITELIST_UIDS = "oa_whitelist_uids";
+    public static final String KEY_OA_KNOWN_UIDS = "oa_known_uids";
+    public static final String KEY_OA_KNOWN_NAMES = "oa_known_names";
+    public static final String KEY_ENABLE_MULTI_SELECT_LIMIT = "enable_multi_select_limit";
+    public static final String KEY_MAX_PHOTO_SELECT_LIMIT = "max_photo_select_limit";
+    public static final String KEY_MAX_MESSAGE_SELECT_LIMIT = "max_message_select_limit";
+    public static final String KEY_STRIP_EXIF_LOSSLESS = "strip_exif_lossless";
+    public static final String KEY_MAX_VIDEO_QUALITY = "max_video_quality";
+    public static final String KEY_ENABLE_RICH_TEXT_FORMATTING = "enable_rich_text_formatting";
+    public static final String KEY_HIDE_PROMO_ZCLOUD = "hide_promo_zcloud";
+    public static final String KEY_HIDE_PROMO_ZSTYLE = "hide_promo_zstyle";
+    public static final String KEY_HIDE_PROMO_BA = "hide_promo_ba";
+    public static final String KEY_HIDE_ONLINE_PRIVATELY = "hide_online_status_privately";
 
     private static final CopyOnWriteArrayList<OnConfigChangedListener> LISTENERS = new CopyOnWriteArrayList<OnConfigChangedListener>();
     private static volatile boolean sRestartRequired = false;
@@ -643,6 +664,82 @@ public final class ZaloConfig
             clamped = 0;
         }
         setInt(KEY_LIQUID_GLASS_THEME, clamped);
+    }
+
+    public static int getNotificationCooldownSeconds()
+    {
+        int value = getInt(KEY_NOTIFICATION_COOLDOWN_SECONDS, 0);
+        if (value < 0)
+        {
+            return 0;
+        }
+        return value;
+    }
+
+    public static void setNotificationCooldownSeconds(int value)
+    {
+        int clamped = value;
+        if (clamped < 0)
+        {
+            clamped = 0;
+        }
+        setInt(KEY_NOTIFICATION_COOLDOWN_SECONDS, clamped);
+    }
+
+    public static int getMaxPhotoSelectLimit()
+    {
+        int value = getInt(KEY_MAX_PHOTO_SELECT_LIMIT, 100);
+        if (value < 1)
+        {
+            return 1;
+        }
+        if (value > 1000)
+        {
+            return 1000;
+        }
+        return value;
+    }
+
+    public static void setMaxPhotoSelectLimit(int value)
+    {
+        int clamped = value;
+        if (clamped < 1)
+        {
+            clamped = 1;
+        }
+        if (clamped > 1000)
+        {
+            clamped = 1000;
+        }
+        setInt(KEY_MAX_PHOTO_SELECT_LIMIT, clamped);
+    }
+
+    public static int getMaxMessageSelectLimit()
+    {
+        int value = getInt(KEY_MAX_MESSAGE_SELECT_LIMIT, 200);
+        if (value < 1)
+        {
+            return 1;
+        }
+        if (value > 1000)
+        {
+            return 1000;
+        }
+        return value;
+    }
+
+    public static void setMaxMessageSelectLimit(int value)
+    {
+        int clamped = value;
+        if (clamped < 1)
+        {
+            clamped = 1;
+        }
+        if (clamped > 1000)
+        {
+            clamped = 1000;
+        }
+        setInt(KEY_MAX_MESSAGE_SELECT_LIMIT, clamped);
     }
 
     public static String exportToJsonString()

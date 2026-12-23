@@ -2011,6 +2011,302 @@
       "options": []
     },
     {
+      "name": "Force max video quality (1080p 60fps)",
+      "description": "Raises Zalo's video compression ceiling to 1080p, 60fps, and 8 Mbps for chat and timeline uploads.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Group call recorder",
+      "description": "Automatically records group calls by tapping WebRTC Java audio streams.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide & block OA accounts",
+      "description": "Hide all Official Accounts or block individual OAs with a whitelist for important services.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Zalo Video in feed",
+      "description": "Hides the Zalo Video tray shown between posts in the Newsfeed.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide chat & timeline ads",
       "description": "Hides chat list ads, ZCloud banner, and timeline ZInstant ads.",
       "default": false,
@@ -2529,8 +2825,156 @@
       "options": []
     },
     {
+      "name": "Improve camera capture quality",
+      "description": "Takes real full-resolution photos instead of GL preview snapshots and prefers maximum quality on CameraX.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Inbox filter chips",
       "description": "Adds All / Chats / Groups / OA / Strangers filter chips above the inbox list.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Increase multi-select limits",
+      "description": "Raises the chat photo picker and message multi-select limits (default 100 photos / 200 messages).",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -2751,8 +3195,82 @@
       "options": []
     },
     {
+      "name": "Lock online status",
+      "description": "Stop updating your online status to the server until turned off or you interact (recommended with Hide seen status).",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "MicroG support",
-      "description": "Adds microG-RE support for Google Drive backup and restore without Google Play Services.",
+      "description": "Adds microG-RE support for Google Drive backup, restore, and Google Maps without Google Play Services.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -3417,6 +3935,154 @@
       "options": []
     },
     {
+      "name": "Rich text formatting",
+      "description": "Adds a formatting toolbar to the message composer for bold, italic, underline, size, color and lists.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Scheduled messages",
+      "description": "Schedule text messages locally and manage pending messages from Settings.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Settings menu",
       "description": "Adds the HT Zalo Patches menu inside Zalo settings for dynamic patches.",
       "default": true,
@@ -3567,6 +4233,80 @@
     {
       "name": "Show exact last seen",
       "description": "Shows exact last seen timestamps instead of relative time.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.09.01",
+              "versionCodes": {
+                "ARM64_V8A": 260901903
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.01",
+              "versionCodes": {
+                "ARM64_V8A": 261001905
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.10.02",
+              "versionCodes": {
+                "ARM64_V8A": 261002901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.12.01",
+              "versionCodes": {
+                "ARM64_V8A": 261201901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Strip EXIF metadata (lossless)",
+      "description": "Removes GPS, device, date, XMP, and MotionPhoto metadata before uploading chat photos without re-encoding.",
       "default": false,
       "category": null,
       "compatiblePackages": [

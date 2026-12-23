@@ -880,13 +880,22 @@ public final class UiTweaksHelper
                 if ((value instanceof Enum) == true)
                 {
                     String enumName = ((Enum<?>) value).name();
-                    if ("PROMOTE_BA".equals(enumName) == true || "ZALO_CLOUD".equals(enumName) == true)
+                    if ("PROMOTE_BA".equals(enumName) == true)
                     {
-                        return true;
+                        return ZaloConfig.getBoolean(ZaloConfig.KEY_HIDE_PROMO_BA, true);
+                    }
+                    if ("ZALO_CLOUD".equals(enumName) == true)
+                    {
+                        return ZaloConfig.getBoolean(ZaloConfig.KEY_HIDE_PROMO_ZCLOUD, true);
                     }
                 }
             }
             current = current.getSuperclass();
+        }
+        boolean hideZStyle = ZaloConfig.getBoolean(ZaloConfig.KEY_HIDE_PROMO_ZSTYLE, true);
+        if (hideZStyle == false)
+        {
+            return false;
         }
         current = item.getClass();
         while (current != null && current != Object.class)
@@ -1058,6 +1067,10 @@ public final class UiTweaksHelper
 
     public static boolean shouldHideZStyleConversation(Object conversation)
     {
+        if (ZaloConfig.getBoolean(ZaloConfig.KEY_HIDE_PROMO_ZSTYLE, true) == false)
+        {
+            return false;
+        }
         if (conversation == null)
         {
             return false;

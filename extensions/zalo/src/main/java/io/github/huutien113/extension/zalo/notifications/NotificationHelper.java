@@ -69,6 +69,7 @@ public final class NotificationHelper
         "change_background", "change_group_info", "create_poll", "add_member", "set_admin"));
 
     private static final ThreadLocal<Long> LAST_SEEN_TS = new ThreadLocal<Long>();
+    private static final Map<String, Long> LAST_ALERT_TIME_MS = new LinkedHashMap<String, Long>();
 
     private NotificationHelper()
     {
@@ -302,6 +303,83 @@ public final class NotificationHelper
     public static boolean shouldHideCallHangupToast()
     {
         return ZaloConfig.getBoolean(ZaloConfig.KEY_HIDE_CALL_HANGUP_TOAST, false);
+    }
+
+    public static void applyCooldown(int id, Notification notification)
+    {
+        int cooldownSeconds = ZaloConfig.getNotificationCooldownSeconds();
+        if (cooldownSeconds <= 0)
+        {
+            return;
+        }
+        if (notification == null)
+        {
+            return;
+        }
+        try
+        {
+            if (isCallAlert(notification) == true)
+            {
+                return;
+            }
+            Bundle extras = notification.extras;
+            String convId = conversationId(extras);
+            if (convId == null || convId.isEmpty() == true)
+            {
+                return;
+            }
+            long nowMs = System.currentTimeMillis();
+            long cooldownMs = (long) cooldownSeconds * 1000L;
+            boolean shouldMute = false;
+            synchronized (LAST_ALERT_TIME_MS)
+            {
+                Long prevObj = LAST_ALERT_TIME_MS.get(convId);
+                if (prevObj != null)
+                {
+                    long elapsed = nowMs - prevObj.longValue();
+                    if (elapsed >= 0L && elapsed < cooldownMs)
+                    {
+                        shouldMute = true;
+                    }
+                }
+                if (shouldMute == false)
+                {
+                    LAST_ALERT_TIME_MS.put(convId, Long.valueOf(nowMs));
+                }
+            }
+            if (shouldMute == true)
+            {
+                notification.sound = null;
+                notification.vibrate = null;
+                notification.defaults = notification.defaults & ~(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
+                notification.flags = notification.flags | Notification.FLAG_ONLY_ALERT_ONCE;
+            }
+        }
+        catch (Throwable ignored)
+        {
+        }
+    }
+
+    private static boolean isCallAlert(Notification notification)
+    {
+        if (Notification.CATEGORY_CALL.equals(notification.category) == true)
+        {
+            return true;
+        }
+        Bundle extras = notification.extras;
+        if (extras != null)
+        {
+            String type = extras.getString(KEY_TYPE);
+            if (type != null)
+            {
+                String lower = type.toLowerCase(Locale.ROOT);
+                if (lower.contains("call") == true && lower.contains("miss_call") == false)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static void decorateMarkRead(int id, Notification notification)

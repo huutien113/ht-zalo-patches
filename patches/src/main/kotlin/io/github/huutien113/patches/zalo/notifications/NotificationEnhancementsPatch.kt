@@ -245,7 +245,10 @@ val notificationEnhancementsPatch = bytecodePatch(
                     }
                     m.addInstructions(
                         0,
-                        "invoke-static/range {p1 .. p2}, $NOTIFICATION_HELPER_CLASS->decorateMarkRead(ILandroid/app/Notification;)V",
+                        """
+                        invoke-static/range {p1 .. p2}, $NOTIFICATION_HELPER_CLASS->applyCooldown(ILandroid/app/Notification;)V
+                        invoke-static/range {p1 .. p2}, $NOTIFICATION_HELPER_CLASS->decorateMarkRead(ILandroid/app/Notification;)V
+                        """.trimIndent(),
                     )
                     addEntryWithContinueLabel(
                         m,

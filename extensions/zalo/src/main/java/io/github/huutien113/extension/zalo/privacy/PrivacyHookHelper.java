@@ -113,20 +113,12 @@ public final class PrivacyHookHelper
     public static boolean shouldSpoofLocalOnline()
     {
         ensureInitialized();
-        if (sReadingRealLocalOnline == true)
-        {
-            return false;
-        }
-        return ZaloConfig.isEffectiveViewOnlinePrivately();
+        return false;
     }
 
     public static boolean shouldBlockSetLocalOnline(int settingId, int value)
     {
         ensureInitialized();
-        if (settingId == PRIVACY_SETTING_ONLINE_STATUS && value == 0 && ZaloConfig.isEffectiveViewOnlinePrivately() == true)
-        {
-            return true;
-        }
         return false;
     }
 
@@ -195,105 +187,7 @@ public final class PrivacyHookHelper
 
     public static void syncServerOnlinePrivacyIfNeeded(boolean force)
     {
-        if (sSocketReady == false)
-        {
-            return;
-        }
-        Method setPrivacyMethod = resolveSetPrivacyMethod();
-        if (setPrivacyMethod == null)
-        {
-            return;
-        }
-        boolean nowPrivate = ZaloConfig.isEffectiveViewOnlinePrivately();
-        int valueToSend = -1;
-        synchronized (ONLINE_LOCK)
-        {
-            int prev = ZaloConfig.getOnlinePrivacyPrevServerValue();
-            if (nowPrivate == true)
-            {
-                if (prev == -1)
-                {
-                    boolean wasOn = readLocalShowOnlineStatus();
-                    if (wasOn == true)
-                    {
-                        prev = 1;
-                    }
-                    else
-                    {
-                        prev = 0;
-                    }
-                    ZaloConfig.setOnlinePrivacyPrevServerValue(prev);
-                }
-                if (prev == 1)
-                {
-                    if (force == true || sLastSentServerOnlineValue != 0)
-                    {
-                        sLastSentServerOnlineValue = 0;
-                        valueToSend = 0;
-                    }
-                }
-                else
-                {
-                    sLastSentServerOnlineValue = 0;
-                }
-            }
-            else
-            {
-                if (prev == 1)
-                {
-                    ZaloConfig.setOnlinePrivacyPrevServerValue(-1);
-                    sLastSentServerOnlineValue = 1;
-                    valueToSend = 1;
-                }
-                else if (prev == 0)
-                {
-                    ZaloConfig.setOnlinePrivacyPrevServerValue(-1);
-                    sLastSentServerOnlineValue = 0;
-                }
-            }
-        }
-        if (valueToSend == -1)
-        {
-            return;
-        }
-        final int finalValue = valueToSend;
-        final Method targetSetPrivacy = setPrivacyMethod;
-        Thread syncThread = new Thread(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                try
-                {
-                    Constructor<?> ctor = targetSetPrivacy.getDeclaringClass().getDeclaredConstructor();
-                    ctor.setAccessible(true);
-                    Object apiInstance = ctor.newInstance();
-                    targetSetPrivacy.setAccessible(true);
-                    targetSetPrivacy.invoke(apiInstance, Integer.valueOf(PRIVACY_SETTING_ONLINE_STATUS), Integer.valueOf(finalValue), "");
-                    if (finalValue == 1)
-                    {
-                        Method localSetter = resolveSetLocalOnlineMethod();
-                        if (localSetter != null)
-                        {
-                            try
-                            {
-                                localSetter.setAccessible(true);
-                                localSetter.invoke(null, Integer.valueOf(PRIVACY_SETTING_ONLINE_STATUS), Integer.valueOf(finalValue));
-                            }
-                            catch (Throwable ignored)
-                            {
-                            }
-                        }
-                    }
-                }
-                catch (Throwable t)
-                {
-                    Log.e(LOG_TAG, "syncServerOnlinePrivacyIfNeeded failed", t);
-                }
-            }
-        });
-        syncThread.setDaemon(true);
-        syncThread.start();
+        return;
     }
 
     public static List<?> onSearchBarPrompts(Object searchBarView, List<?> prompts)
