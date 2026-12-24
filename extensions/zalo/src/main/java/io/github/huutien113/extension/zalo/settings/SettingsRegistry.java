@@ -758,6 +758,17 @@ public final class SettingsRegistry
                     }
                 )
             );
+            schedItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    "scheduled_auto_delete_my_docs",
+                    ZaloStrings.tr(context, "scheduledAutoDeleteCloudTitle"),
+                    ZaloStrings.tr(context, "scheduledAutoDeleteCloudDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
             chatSubs.add(new SubCategory(ZaloStrings.tr(context, "scheduledMessagesTitle"), schedItems));
         }
         ArrayList<FeatureItem> antiRecallItems = new ArrayList<FeatureItem>();

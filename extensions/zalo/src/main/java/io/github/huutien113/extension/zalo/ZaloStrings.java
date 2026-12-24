@@ -309,6 +309,8 @@ public final class ZaloStrings
         TRANS.put("enableGroupCallRecordingDesc", new String[] { "Mix and record group call audio as .wav in HTZaloPatches", "Trộn và ghi âm cuộc gọi nhóm thành tệp .wav trong HTZaloPatches" });
         TRANS.put("scheduledMessagesTitle", new String[] { "Scheduled messages", "Hẹn giờ gửi tin nhắn" });
         TRANS.put("scheduledMessagesDesc", new String[] { "Schedule, view or cancel pending text messages", "Thêm, xem hoặc hủy tin nhắn đang hẹn giờ gửi" });
+        TRANS.put("scheduledAutoDeleteCloudTitle", new String[] { "Auto-delete temp media in My Documents", "Tự xóa ảnh/video tạm trong Cloud của tôi" });
+        TRANS.put("scheduledAutoDeleteCloudDesc", new String[] { "Delete pre-uploaded images/videos from My Documents after scheduled send finishes", "Sau khi gửi tin hẹn giờ xong, tự động xóa ảnh/video đã tải tạm trong Cloud của tôi (My Documents)" });
         TRANS.put("personalPromosSubCategoryTitle", new String[] { "Personal tab promotions", "Quảng cáo Tab Cá nhân" });
         TRANS.put("hidePromoZCloudTitle", new String[] { "Hide ZCloud", "Ẩn ZCloud" });
         TRANS.put("hidePromoZCloudDesc", new String[] { "Hide ZCloud promotion in Personal tab", "Ẩn mục quảng cáo ZCloud ở Tab Cá nhân" });

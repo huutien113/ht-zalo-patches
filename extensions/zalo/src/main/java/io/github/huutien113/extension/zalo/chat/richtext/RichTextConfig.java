@@ -39,10 +39,18 @@ public final class RichTextConfig {
             sizeMax = DEFAULT_SIZE_MAX;
         }
         Set<String> colors = new LinkedHashSet<>();
-        String source = whitelist == null || whitelist.trim().isEmpty() ? DEFAULT_COLOR_WHITELIST : whitelist;
-        for (String entry : source.split(",")) {
-            String color = entry.trim().toLowerCase(Locale.ROOT);
-            if (color.matches("#[0-9a-f]{6}")) colors.add(color);
+        String source;
+        if (whitelist == null || whitelist.trim().isEmpty() == true) {
+            source = DEFAULT_COLOR_WHITELIST;
+        } else {
+            source = whitelist;
+        }
+        String[] entries = source.split(",");
+        for (int index = 0; index < entries.length; index++) {
+            String color = entries[index].trim().toLowerCase(Locale.ROOT);
+            if (color.matches("#[0-9a-f]{6}") == true) {
+                colors.add(color);
+            }
         }
         return new RichTextConfig(sizeMin, sizeMax, Collections.unmodifiableSet(colors));
     }

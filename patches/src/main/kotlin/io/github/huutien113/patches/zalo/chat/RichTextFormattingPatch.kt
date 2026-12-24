@@ -33,6 +33,8 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import io.github.huutien113.patches.zalo.bypass.bypassSignaturePatch
 import io.github.huutien113.patches.zalo.settings.settingsPatch
 import io.github.huutien113.patches.zalo.shared.Constants.COMPATIBILITY_ZALO
+import io.github.huutien113.patches.zalo.shared.descriptorToClassName
+import io.github.huutien113.patches.zalo.shared.injectSettingsMeta
 import io.github.huutien113.patches.zalo.shared.methodHasAllStrings
 import io.github.huutien113.patches.zalo.shared.methodInvokes
 import io.github.huutien113.patches.zalo.shared.methodInvokesName
@@ -820,5 +822,56 @@ val richTextFormattingPatch = bytecodePatch(
             """.trimIndent(),
             ExternalLabel("ht_copy_skip", copy.getInstruction(0)),
         )
+
+        var scaleSendPair: Pair<ClassDef, Method>? = null
+        classDefForEach { classDef ->
+            if (scaleSendPair != null) {
+                return@classDefForEach
+            }
+            for (m in classDef.methods) {
+                if (m.implementation == null) {
+                    continue
+                }
+                val flags = m.accessFlags
+                val params = m.parameterTypes
+                if (m.returnType == "V" &&
+                    AccessFlags.PUBLIC.isSet(flags) == true &&
+                    params.size == 9 &&
+                    params[0].toString() == STRING &&
+                    params[1].toString() == STRING &&
+                    isObjectType(params[2].toString()) == true &&
+                    isObjectType(params[3].toString()) == true &&
+                    isObjectType(params[4].toString()) == true &&
+                    params[5].toString() == "Z" &&
+                    params[6].toString() == "Z" &&
+                    isObjectType(params[7].toString()) == true &&
+                    isObjectType(params[8].toString()) == true &&
+                    methodInvokes(m, STRING, "trim") == true &&
+                    methodHasAllStrings(
+                        m,
+                        listOf("ENABLE_REMINDER_FROM_MESSAGE", "SRC_DETECT_TIME_REMINDER_FROM_MESSAGE", "1000403"),
+                    ) == true
+                ) {
+                    scaleSendPair = Pair(classDef, m)
+                    break
+                }
+            }
+        }
+
+        if (scaleSendPair != null) {
+            val sendDef = scaleSendPair!!.first
+            val sendTarget = scaleSendPair!!.second
+            val llngType = sendTarget.parameterTypes[4].toString()
+            injectSettingsMeta("richTextLlngClass", descriptorToClassName(llngType))
+            val mutSendMethod = findMethodIndex(sendDef, sendTarget)
+            mutSendMethod.addInstructions(
+                0,
+                """
+                invoke-static/range {p5 .. p5}, $RICH_TEXT_SEND->applyTextScale(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p5
+                check-cast p5, $llngType
+                """.trimIndent(),
+            )
+        }
     }
 }

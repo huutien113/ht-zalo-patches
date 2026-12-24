@@ -4,10 +4,13 @@ import android.os.Build;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
+import android.app.Dialog;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
@@ -18,12 +21,17 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
+import android.text.Editable;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.Window;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.PathInterpolator;
 import android.widget.EditText;
@@ -32,9 +40,11 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import io.github.huutien113.extension.zalo.chat.richtext.RichTextRun.Kind;
 import io.github.huutien113.extension.zalo.ZaloConfig;
@@ -72,8 +82,9 @@ public final class RichTextToolbar {
     private static final int POPOVER_SIZE = 1;
     private static final int POPOVER_COLOR = 2;
 
-    /** Web size presets; normal has no token. */
-    private static final int[] SIZE_PRESETS = { 13, RichTextStyle.NORMAL_SIZE, 18, 20 };
+    private static final int[] SIZE_PRESETS = {
+        13, RichTextStyle.NORMAL_SIZE, 14, 15, 16, 17, 18, 19, 20
+    };
 
     // ---- Hooks ----
 
@@ -175,6 +186,7 @@ public final class RichTextToolbar {
         private ToolButton underline;
         private ToolButton strike;
         private ToolButton size;
+        private TextView scaleButton;
         private ToolButton color;
         private ToolButton bullets;
         private ToolButton numbers;
@@ -439,6 +451,30 @@ public final class RichTextToolbar {
             addSeparator(row);
             size = addButton(row, RichTextIcons.SIZE, text("Cỡ chữ", "Text size"), null);
             size.setOnClickListener(view -> togglePopover(POPOVER_SIZE, view));
+            scaleButton = new TextView(context);
+            scaleButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            scaleButton.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            scaleButton.setGravity(Gravity.CENTER);
+            scaleButton.setSingleLine(true);
+            scaleButton.setPadding(dp(8), 0, dp(8), 0);
+            scaleButton.setContentDescription(text("Tỉ lệ cỡ chữ tin nhắn", "Message text scale"));
+            scaleButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    try {
+                        closePopover(false);
+                        showScaleDialog();
+                    } catch (RuntimeException failure) {
+                        RichTextLog.logSwallowedOnce(TAG, "scale dialog open failed", failure);
+                    }
+                }
+            });
+            LinearLayout.LayoutParams scaleBtnParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(28));
+            scaleBtnParams.leftMargin = dp(2);
+            scaleBtnParams.rightMargin = dp(2);
+            row.addView(scaleButton, scaleBtnParams);
+            updateScaleButton();
             color = addButton(row, null, text("Màu chữ", "Text color"), null);
             color.setOnClickListener(view -> togglePopover(POPOVER_COLOR, view));
             addSeparator(row);
@@ -606,7 +642,282 @@ public final class RichTextToolbar {
             numbers.setActive(state.numberedList);
             outdent.setEnabled(state.canOutdent);
             indent.setEnabled(state.canIndent);
+            updateScaleButton();
             if (popover != null && popoverCard != null) updatePopoverSelection(state.style);
+        }
+
+        private void updateScaleButton() {
+            if (scaleButton == null) {
+                return;
+            }
+            int percent = RichTextSend.getTextScalePercent();
+            scaleButton.setText(String.valueOf(percent) + "%");
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(14));
+            if (percent != 100) {
+                scaleButton.setTextColor(accent);
+                bg.setColor(accentFill);
+                bg.setStroke(Math.max(1, dp(1)), accent);
+            } else {
+                scaleButton.setTextColor(textColor);
+                if (dark == true) {
+                    bg.setColor(0xFF3A3D42);
+                } else {
+                    bg.setColor(0xFFEEF0F2);
+                }
+                bg.setStroke(0, 0);
+            }
+            scaleButton.setBackground(bg);
+        }
+
+        private void showScaleDialog() {
+            final Dialog dialog = new Dialog(context);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            Window window = dialog.getWindow();
+            if (window != null) {
+                window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            }
+
+            final int[] scaleState = new int[] { RichTextSend.getTextScalePercent() };
+            final int[] presets = new int[] { 40, 70, 100, 150, 200, 300, 450, 600 };
+
+            LinearLayout container = new LinearLayout(context);
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setPadding(dp(20), dp(18), dp(20), dp(16));
+            GradientDrawable cardBg = new GradientDrawable();
+            cardBg.setColor(popoverColor);
+            cardBg.setCornerRadius(dp(16));
+            if (dark == true) {
+                cardBg.setStroke(Math.max(1, dp(1)), dividerColor);
+            }
+            container.setBackground(cardBg);
+
+            TextView title = new TextView(context);
+            title.setText(text("Tỉ lệ cỡ chữ tin nhắn", "Message text scale"));
+            title.setTextColor(textColor);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            title.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            container.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            TextView subtitle = new TextView(context);
+            subtitle.setText(text(
+                "Áp dụng toàn bộ tin nhắn khi gửi (tương thích Zalo gốc).",
+                "Applies to the entire sent message (works on stock Zalo)."
+            ));
+            subtitle.setTextColor(iconColor);
+            subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            LinearLayout.LayoutParams subParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            subParams.topMargin = dp(4);
+            subParams.bottomMargin = dp(12);
+            container.addView(subtitle, subParams);
+
+            FrameLayout previewBox = new FrameLayout(context);
+            GradientDrawable previewBg = new GradientDrawable();
+            previewBg.setCornerRadius(dp(12));
+            if (dark == true) {
+                previewBg.setColor(0xFF1E1F22);
+            } else {
+                previewBg.setColor(0xFFF3F4F6);
+            }
+            previewBox.setBackground(previewBg);
+            LinearLayout.LayoutParams previewBoxParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(96));
+            previewBoxParams.bottomMargin = dp(12);
+
+            final TextView previewText = new TextView(context);
+            previewText.setText("Aa Xin chào");
+            previewText.setTextColor(textColor);
+            previewText.setGravity(Gravity.CENTER);
+            previewText.setSingleLine(true);
+            previewBox.addView(previewText, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
+            container.addView(previewBox, previewBoxParams);
+
+            final TextView valueLabel = new TextView(context);
+            valueLabel.setTextColor(accent);
+            valueLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            valueLabel.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            valueLabel.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams valueParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            valueParams.bottomMargin = dp(4);
+            container.addView(valueLabel, valueParams);
+
+            final SeekBar seekBar = new SeekBar(context);
+            seekBar.setMax(560);
+            seekBar.setProgress(scaleState[0] - 40);
+            if (Build.VERSION.SDK_INT >= 21) {
+                ColorStateList tint = ColorStateList.valueOf(accent);
+                seekBar.setProgressTintList(tint);
+                seekBar.setThumbTintList(tint);
+            }
+            LinearLayout.LayoutParams seekParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            seekParams.bottomMargin = dp(10);
+            container.addView(seekBar, seekParams);
+
+            final List<TextView> presetChips = new ArrayList<TextView>();
+            final Runnable refreshUi = new Runnable() {
+                @Override
+                public void run() {
+                    int pct = scaleState[0];
+                    if (pct == 100) {
+                        valueLabel.setText("100% (" + text("Mặc định", "Default") + ")");
+                    } else {
+                        valueLabel.setText(String.valueOf(pct) + "%");
+                    }
+                    float previewSp = 15f * ((float) pct / 100f);
+                    if (previewSp < 8f) {
+                        previewSp = 8f;
+                    }
+                    if (previewSp > 52f) {
+                        previewSp = 52f;
+                    }
+                    previewText.setTextSize(TypedValue.COMPLEX_UNIT_SP, previewSp);
+                    for (int i = 0; i < presetChips.size(); i = i + 1) {
+                        TextView chip = presetChips.get(i);
+                        boolean active = presets[i] == pct;
+                        GradientDrawable chipBg = new GradientDrawable();
+                        chipBg.setCornerRadius(dp(12));
+                        if (active == true) {
+                            chip.setTextColor(accent);
+                            chipBg.setColor(accentFill);
+                            chipBg.setStroke(Math.max(1, dp(1)), accent);
+                        } else {
+                            chip.setTextColor(textColor);
+                            if (dark == true) {
+                                chipBg.setColor(0xFF3A3D42);
+                            } else {
+                                chipBg.setColor(0xFFEEF0F2);
+                            }
+                        }
+                        chip.setBackground(chipBg);
+                    }
+                }
+            };
+
+            HorizontalScrollView presetScroll = new HorizontalScrollView(context);
+            presetScroll.setHorizontalScrollBarEnabled(false);
+            LinearLayout presetRow = new LinearLayout(context);
+            presetRow.setOrientation(LinearLayout.HORIZONTAL);
+            for (int i = 0; i < presets.length; i = i + 1) {
+                final int presetVal = presets[i];
+                TextView chip = new TextView(context);
+                chip.setText(String.valueOf(presetVal) + "%");
+                chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                chip.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                chip.setGravity(Gravity.CENTER);
+                chip.setPadding(dp(10), dp(6), dp(10), dp(6));
+                chip.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        scaleState[0] = presetVal;
+                        seekBar.setProgress(presetVal - 40);
+                        refreshUi.run();
+                    }
+                });
+                LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                if (i > 0) {
+                    chipParams.leftMargin = dp(6);
+                }
+                presetRow.addView(chip, chipParams);
+                presetChips.add(chip);
+            }
+            presetScroll.addView(presetRow, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams presetScrollParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            presetScrollParams.bottomMargin = dp(14);
+            container.addView(presetScroll, presetScrollParams);
+
+            seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar barView, int progress, boolean fromUser) {
+                    scaleState[0] = 40 + progress;
+                    refreshUi.run();
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar barView) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(SeekBar barView) {
+                }
+            });
+
+            refreshUi.run();
+
+            LinearLayout buttonsRow = new LinearLayout(context);
+            buttonsRow.setOrientation(LinearLayout.HORIZONTAL);
+            buttonsRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+
+            TextView resetBtn = new TextView(context);
+            resetBtn.setText(text("Đặt lại (100%)", "Reset (100%)"));
+            resetBtn.setTextColor(textColor);
+            resetBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            resetBtn.setGravity(Gravity.CENTER);
+            resetBtn.setPadding(dp(14), dp(9), dp(14), dp(9));
+            GradientDrawable resetBg = new GradientDrawable();
+            resetBg.setCornerRadius(dp(10));
+            if (dark == true) {
+                resetBg.setColor(0xFF3A3D42);
+            } else {
+                resetBg.setColor(0xFFEEF0F2);
+            }
+            resetBtn.setBackground(resetBg);
+            resetBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    RichTextSend.setTextScalePercent(100);
+                    updateScaleButton();
+                    dialog.dismiss();
+                }
+            });
+            LinearLayout.LayoutParams resetParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            resetParams.rightMargin = dp(8);
+            buttonsRow.addView(resetBtn, resetParams);
+
+            TextView applyBtn = new TextView(context);
+            applyBtn.setText(text("Áp dụng", "Apply"));
+            applyBtn.setTextColor(Color.WHITE);
+            applyBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            applyBtn.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            applyBtn.setGravity(Gravity.CENTER);
+            applyBtn.setPadding(dp(18), dp(9), dp(18), dp(9));
+            GradientDrawable applyBg = new GradientDrawable();
+            applyBg.setCornerRadius(dp(10));
+            applyBg.setColor(accent);
+            applyBtn.setBackground(applyBg);
+            applyBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    RichTextSend.setTextScalePercent(scaleState[0]);
+                    updateScaleButton();
+                    dialog.dismiss();
+                }
+            });
+            buttonsRow.addView(applyBtn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            container.addView(buttonsRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            int dialogWidth = Math.round(context.getResources().getDisplayMetrics().widthPixels * 0.9f);
+            int maxDialogWidth = dp(360);
+            if (dialogWidth > maxDialogWidth) {
+                dialogWidth = maxDialogWidth;
+            }
+            dialog.setContentView(container, new ViewGroup.LayoutParams(
+                dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT));
+            dialog.show();
+            if (window != null) {
+                window.setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
         }
 
         // ---- Popovers ----
@@ -654,13 +965,17 @@ public final class RichTextToolbar {
                 width = ViewGroup.LayoutParams.WRAP_CONTENT;
             } else {
                 buildSwatches(card, config, style);
-                width = Math.max(host.getWidth(), dp(240));
+                width = Math.max(host.getWidth(), dp(280));
             }
             root.addView(card, new FrameLayout.LayoutParams(
                 kind == POPOVER_SIZE ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
+            int maxRootWidth = bar.getRootView().getWidth() - dp(16);
+            if (maxRootWidth < dp(200)) {
+                maxRootWidth = bar.getRootView().getWidth();
+            }
             int widthSpec = width == ViewGroup.LayoutParams.WRAP_CONTENT
-                ? View.MeasureSpec.makeMeasureSpec(bar.getRootView().getWidth(), View.MeasureSpec.AT_MOST)
+                ? View.MeasureSpec.makeMeasureSpec(maxRootWidth, View.MeasureSpec.AT_MOST)
                 : View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
             root.measure(widthSpec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
 
@@ -761,7 +1076,13 @@ public final class RichTextToolbar {
         }
 
         private static String popoverName(int kind) {
-            return kind == POPOVER_SIZE ? "SIZE" : kind == POPOVER_COLOR ? "COLOR" : String.valueOf(kind);
+            if (kind == POPOVER_SIZE) {
+                return "SIZE";
+            }
+            if (kind == POPOVER_COLOR) {
+                return "COLOR";
+            }
+            return String.valueOf(kind);
         }
 
         private void closePopover(boolean animate) {
@@ -791,43 +1112,89 @@ public final class RichTextToolbar {
         }
 
         private void buildSizeChips(LinearLayout card, RichTextConfig config, RichTextStyle style) {
-            String[] labels = {
-                text("Nhỏ", "Small"), text("Thường", "Normal"), text("Lớn", "Large"), text("Rất lớn", "Extra large"),
-            };
+            HorizontalScrollView scroll = new HorizontalScrollView(context);
+            scroll.setHorizontalScrollBarEnabled(false);
+            scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            scroll.setHorizontalFadingEdgeEnabled(true);
+            scroll.setFadingEdgeLength(dp(18));
+
+            LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+
             for (int index = 0; index < SIZE_PRESETS.length; index++) {
-                int token = SIZE_PRESETS[index] == RichTextStyle.NORMAL_SIZE ? RichTextStyle.NORMAL_SIZE
-                    : config.clampSize(SIZE_PRESETS[index]);
+                int rawSize = SIZE_PRESETS[index];
+                final int token;
+                String label;
+                float previewDp;
+                if (rawSize == RichTextStyle.NORMAL_SIZE) {
+                    token = RichTextStyle.NORMAL_SIZE;
+                    label = text("Thường", "Normal");
+                    previewDp = 14f;
+                } else {
+                    token = config.clampSize(rawSize);
+                    label = String.valueOf(token);
+                    if (token < 12) {
+                        previewDp = 12f;
+                    } else if (token > 20) {
+                        previewDp = 20f;
+                    } else {
+                        previewDp = token;
+                    }
+                }
                 TextView chip = new TextView(context);
-                chip.setText(labels[index]);
+                chip.setText(label);
                 chip.setGravity(Gravity.CENTER);
                 chip.setSingleLine(true);
                 chip.setTextColor(textColor);
-                chip.setTextSize(TypedValue.COMPLEX_UNIT_DIP, token == RichTextStyle.NORMAL_SIZE ? 15 : token);
+                chip.setTextSize(TypedValue.COMPLEX_UNIT_DIP, previewDp);
                 chip.setMinHeight(dp(36));
-                chip.setMinWidth(dp(44));
-                chip.setPadding(dp(12), dp(4), dp(12), dp(4));
-                chip.setContentDescription(token == RichTextStyle.NORMAL_SIZE ? labels[index]
-                    : labels[index] + " " + token);
+                chip.setMinWidth(dp(40));
+                chip.setPadding(dp(10), dp(4), dp(10), dp(4));
+                if (token == RichTextStyle.NORMAL_SIZE) {
+                    chip.setContentDescription(label);
+                } else {
+                    chip.setContentDescription(text("Cỡ chữ ", "Font size ") + token);
+                }
                 chip.setTag(new int[] { POPOVER_SIZE, token });
-                chip.setOnClickListener(view -> {
-                    try {
-                        editor.setSize(token);
-                        closePopover(true);
-                    } catch (RuntimeException failure) {
-                        RichTextLog.logSwallowedOnce(TAG, "size action failed", failure);
+                chip.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        try {
+                            editor.setSize(token);
+                            closePopover(true);
+                        } catch (RuntimeException failure) {
+                            RichTextLog.logSwallowedOnce(TAG, "size action failed", failure);
+                        }
                     }
                 });
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (index > 0) params.leftMargin = dp(2);
-                card.addView(chip, params);
+                if (index > 0) {
+                    params.leftMargin = dp(2);
+                }
+                row.addView(chip, params);
             }
+            scroll.addView(row, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            card.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             updatePopoverSelection(card, style);
         }
 
         private void buildSwatches(LinearLayout card, RichTextConfig config, RichTextStyle style) {
+            HorizontalScrollView scroll = new HorizontalScrollView(context);
+            scroll.setHorizontalScrollBarEnabled(false);
+            scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            scroll.setHorizontalFadingEdgeEnabled(true);
+            scroll.setFadingEdgeLength(dp(18));
+
+            LinearLayout swatchRow = new LinearLayout(context);
+            swatchRow.setOrientation(LinearLayout.HORIZONTAL);
+            swatchRow.setGravity(Gravity.CENTER_VERTICAL);
+
             for (String hex : config.colors) {
-                int rgb;
+                final int rgb;
                 try {
                     rgb = Integer.parseInt(hex.substring(1), 16);
                 } catch (NumberFormatException failure) {
@@ -837,39 +1204,66 @@ public final class RichTextToolbar {
                 Swatch swatch = new Swatch(context, 0xFF000000 | rgb, accent, dividerColor, density);
                 swatch.setContentDescription(text("Màu ", "Color ") + hex);
                 swatch.setTag(new int[] { POPOVER_COLOR, rgb });
-                swatch.setOnClickListener(view -> {
-                    try {
-                        editor.setColor(rgb);
-                        closePopover(true);
-                    } catch (RuntimeException failure) {
-                        RichTextLog.logSwallowedOnce(TAG, "color action failed", failure);
+                swatch.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        try {
+                            editor.setColor(rgb);
+                            closePopover(true);
+                        } catch (RuntimeException failure) {
+                            RichTextLog.logSwallowedOnce(TAG, "color action failed", failure);
+                        }
                     }
                 });
                 cell.addView(swatch, new FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER));
-                card.addView(cell, new LinearLayout.LayoutParams(0, dp(40), 1f));
+                swatchRow.addView(cell, new LinearLayout.LayoutParams(dp(38), dp(40)));
             }
+            scroll.addView(swatchRow, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            card.addView(scroll, new LinearLayout.LayoutParams(0, dp(40), 1f));
+
+            View sep = new View(context);
+            sep.setBackgroundColor(dividerColor);
+            LinearLayout.LayoutParams sepParams = new LinearLayout.LayoutParams(Math.max(1, dp(1)), dp(22));
+            sepParams.leftMargin = dp(4);
+            sepParams.rightMargin = dp(4);
+            card.addView(sep, sepParams);
+
             TextView none = new TextView(context);
             none.setText(text("Bỏ màu", "No color"));
             none.setTextColor(textColor);
-            none.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            none.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             none.setGravity(Gravity.CENTER);
             none.setSingleLine(true);
-            none.setPadding(dp(12), 0, dp(12), 0);
+            none.setPadding(dp(10), 0, dp(10), 0);
             none.setTag(new int[] { POPOVER_COLOR, RichTextStyle.NO_COLOR });
-            none.setOnClickListener(view -> {
-                try {
-                    editor.setColor(RichTextStyle.NO_COLOR);
-                    closePopover(true);
-                } catch (RuntimeException failure) {
-                    RichTextLog.logSwallowedOnce(TAG, "no-color action failed", failure);
+            none.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    try {
+                        editor.setColor(RichTextStyle.NO_COLOR);
+                        closePopover(true);
+                    } catch (RuntimeException failure) {
+                        RichTextLog.logSwallowedOnce(TAG, "no-color action failed", failure);
+                    }
                 }
             });
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams noneParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
-            params.leftMargin = dp(4);
-            params.rightMargin = dp(4);
-            card.addView(none, params);
+            noneParams.rightMargin = dp(2);
+            card.addView(none, noneParams);
             updatePopoverSelection(card, style);
+        }
+
+        private void collectTaggedItems(ViewGroup parent, List<View> items) {
+            for (int index = 0; index < parent.getChildCount(); index++) {
+                View child = parent.getChildAt(index);
+                if (child.getTag() instanceof int[]) {
+                    items.add(child);
+                } else if (child instanceof ViewGroup) {
+                    collectTaggedItems((ViewGroup) child, items);
+                }
+            }
         }
 
         private void updatePopoverSelection(RichTextStyle style) {
@@ -878,29 +1272,46 @@ public final class RichTextToolbar {
 
         private void updatePopoverSelection(LinearLayout card, RichTextStyle style) {
             List<View> items = new ArrayList<>();
-            for (int index = 0; index < card.getChildCount(); index++) {
-                View child = card.getChildAt(index);
-                if (child instanceof FrameLayout && ((FrameLayout) child).getChildCount() > 0) {
-                    items.add(((FrameLayout) child).getChildAt(0));
-                } else {
-                    items.add(child);
+            collectTaggedItems(card, items);
+            for (int i = 0; i < items.size(); i++) {
+                View item = items.get(i);
+                if ((item.getTag() instanceof int[]) == false) {
+                    continue;
                 }
-            }
-            for (View item : items) {
-                if (!(item.getTag() instanceof int[])) continue;
                 int[] tag = (int[]) item.getTag();
-                boolean selected = tag[0] == POPOVER_SIZE ? style.size == tag[1] : style.color == tag[1];
+                boolean selected;
+                if (tag[0] == POPOVER_SIZE) {
+                    selected = style.size == tag[1];
+                } else {
+                    selected = style.color == tag[1];
+                }
                 item.setSelected(selected);
                 if (item instanceof Swatch) {
                     item.invalidate();
                 } else if (item instanceof TextView) {
                     TextView chip = (TextView) item;
-                    chip.setTextColor(selected ? accent : textColor);
+                    if (selected == true) {
+                        chip.setTextColor(accent);
+                    } else {
+                        chip.setTextColor(textColor);
+                    }
                     GradientDrawable fill = new GradientDrawable();
-                    fill.setCornerRadius(dp(tag[0] == POPOVER_SIZE ? 8 : 15));
-                    if (selected) fill.setColor(accentFill);
-                    else if (tag[0] == POPOVER_COLOR) fill.setColor(dark ? 0xFF3A3D42 : 0xFFEEF0F2);
-                    else fill.setColor(0);
+                    if (tag[0] == POPOVER_SIZE) {
+                        fill.setCornerRadius(dp(8));
+                    } else {
+                        fill.setCornerRadius(dp(15));
+                    }
+                    if (selected == true) {
+                        fill.setColor(accentFill);
+                    } else if (tag[0] == POPOVER_COLOR) {
+                        if (dark == true) {
+                            fill.setColor(0xFF3A3D42);
+                        } else {
+                            fill.setColor(0xFFEEF0F2);
+                        }
+                    } else {
+                        fill.setColor(0);
+                    }
                     chip.setBackground(fill);
                 }
             }

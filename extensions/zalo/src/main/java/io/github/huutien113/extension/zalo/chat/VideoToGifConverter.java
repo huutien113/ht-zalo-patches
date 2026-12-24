@@ -15,14 +15,15 @@ import java.io.OutputStream;
 import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class VideoToGifConverter
 {
     private static final String LOG_TAG = "HTZaloVideoSticker";
-    private static final int MAX_FILE_BYTES = 8000000;
-    private static final int MAX_DURATION_MS = 6000;
+    private static final int MAX_FILE_BYTES = 15000000;
+    private static final int MAX_DURATION_MS = 10000;
     private static final int MAX_SOURCE_HEIGHT = 720;
-    private static final int MAX_FRAMES = 90;
+    private static final int MAX_FRAMES = 150;
     private static final int TRANSPARENT_INDEX = 255;
     private static final int LZW_MAX_CODE = 4096;
     private static final int LZW_HASH_SIZE = 5003;
@@ -74,6 +75,88 @@ public final class VideoToGifConverter
         }
     }
 
+    public static List<Bitmap> extractPreviewThumbnails(Context context, String sourcePathOrUri, int count, int thumbHeightPx)
+    {
+        List<Bitmap> result = new ArrayList<Bitmap>();
+        if (context == null || sourcePathOrUri == null || sourcePathOrUri.trim().isEmpty() == true)
+        {
+            return result;
+        }
+        if (count <= 0 || thumbHeightPx <= 0)
+        {
+            return result;
+        }
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try
+        {
+            setRetrieverDataSource(retriever, context, sourcePathOrUri);
+            long durationMs = 1000L;
+            String durStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            if (durStr != null && durStr.isEmpty() == false)
+            {
+                try
+                {
+                    long parsed = Long.parseLong(durStr);
+                    if (parsed > 0L)
+                    {
+                        durationMs = parsed;
+                    }
+                }
+                catch (Throwable ignored)
+                {
+                }
+            }
+            for (int i = 0; i < count; i = i + 1)
+            {
+                long timeMs = 0L;
+                if (count > 1)
+                {
+                    timeMs = (durationMs * (long) i) / (long) (count - 1);
+                }
+                if (timeMs >= durationMs && durationMs > 50L)
+                {
+                    timeMs = durationMs - 50L;
+                }
+                long timeUs = timeMs * 1000L;
+                Bitmap raw = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                if (raw == null)
+                {
+                    continue;
+                }
+                int srcW = raw.getWidth();
+                int srcH = raw.getHeight();
+                if (srcW <= 0 || srcH <= 0)
+                {
+                    raw.recycle();
+                    continue;
+                }
+                int targetH = thumbHeightPx;
+                int targetW = Math.max(1, (srcW * targetH) / srcH);
+                Bitmap scaled = Bitmap.createScaledBitmap(raw, targetW, targetH, true);
+                if (scaled != raw)
+                {
+                    raw.recycle();
+                }
+                result.add(scaled);
+            }
+        }
+        catch (Throwable t)
+        {
+            Log.w(LOG_TAG, "Failed to extract preview thumbnails", t);
+        }
+        finally
+        {
+            try
+            {
+                retriever.release();
+            }
+            catch (Throwable ignored)
+            {
+            }
+        }
+        return result;
+    }
+
     public static String convertVideoToGif(Context context, String sourcePathOrUri)
     {
         return convertVideoToGif(context, sourcePathOrUri, 0L, -1L, false, null);
@@ -93,6 +176,19 @@ public final class VideoToGifConverter
         ProgressCallback callback
     )
     {
+        return convertVideoToGif(context, sourcePathOrUri, startMs, endMs, useTransparency, callback, null);
+    }
+
+    public static String convertVideoToGif(
+        Context context,
+        String sourcePathOrUri,
+        long startMs,
+        long endMs,
+        boolean useTransparency,
+        ProgressCallback callback,
+        AtomicBoolean cancelled
+    )
+    {
         if (context == null || sourcePathOrUri == null || sourcePathOrUri.trim().isEmpty() == true)
         {
             return null;
@@ -102,6 +198,10 @@ public final class VideoToGifConverter
 
         for (int attempt = 0; attempt < maxSizes.length; attempt = attempt + 1)
         {
+            if (isCancelled(cancelled) == true)
+            {
+                return null;
+            }
             File outFile = buildGifAttempt(
                 context,
                 sourcePathOrUri,
@@ -110,8 +210,17 @@ public final class VideoToGifConverter
                 useTransparency,
                 maxSizes[attempt],
                 fpsList[attempt],
-                callback
+                callback,
+                cancelled
             );
+            if (isCancelled(cancelled) == true)
+            {
+                if (outFile != null && outFile.exists() == true)
+                {
+                    outFile.delete();
+                }
+                return null;
+            }
             if (outFile != null && outFile.exists() == true)
             {
                 if (outFile.length() > 0L && outFile.length() <= (long) MAX_FILE_BYTES)
@@ -124,6 +233,15 @@ public final class VideoToGifConverter
             }
         }
         return null;
+    }
+
+    private static boolean isCancelled(AtomicBoolean cancelled)
+    {
+        if (cancelled != null && cancelled.get() == true)
+        {
+            return true;
+        }
+        return false;
     }
 
     private static void setRetrieverDataSource(MediaMetadataRetriever retriever, Context context, String source)
@@ -156,7 +274,8 @@ public final class VideoToGifConverter
         boolean useTransparency,
         int maxSide,
         int fps,
-        ProgressCallback callback
+        ProgressCallback callback,
+        AtomicBoolean cancelled
     )
     {
         MediaMetadataRetriever retriever = new MediaMetadataRetriever();
@@ -236,6 +355,10 @@ public final class VideoToGifConverter
             int height = 0;
             for (int i = 0; i < totalFrames; i = i + 1)
             {
+                if (isCancelled(cancelled) == true)
+                {
+                    return null;
+                }
                 long frameTimeMs = clipStartMs + ((long) i * stepMs);
                 long timeUs = frameTimeMs * 1000L;
                 Bitmap raw = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST);
@@ -283,7 +406,19 @@ public final class VideoToGifConverter
             {
                 delayCs = 2;
             }
-            writeAnimatedGif(outFile, width, height, frames, delayCs, useTransparency, callback);
+            if (isCancelled(cancelled) == true)
+            {
+                return null;
+            }
+            writeAnimatedGif(outFile, width, height, frames, delayCs, useTransparency, callback, cancelled);
+            if (isCancelled(cancelled) == true)
+            {
+                if (outFile.exists() == true)
+                {
+                    outFile.delete();
+                }
+                return null;
+            }
             return outFile;
         }
         catch (Throwable t)
@@ -549,7 +684,8 @@ public final class VideoToGifConverter
         List<Bitmap> frames,
         int delayCs,
         boolean useTransparency,
-        ProgressCallback callback
+        ProgressCallback callback,
+        AtomicBoolean cancelled
     ) throws IOException
     {
         FileOutputStream fos = null;
@@ -611,6 +747,10 @@ public final class VideoToGifConverter
 
             for (int f = 0; f < encodeTotal; f = f + 1)
             {
+                if (isCancelled(cancelled) == true)
+                {
+                    return;
+                }
                 Bitmap frame = frames.get(f);
                 frame.getPixels(pixels, 0, width, 0, 0, width, height);
                 quantizeWithFloydSteinberg(

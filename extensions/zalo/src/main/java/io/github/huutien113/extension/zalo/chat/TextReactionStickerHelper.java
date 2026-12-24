@@ -4,13 +4,19 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.media.MediaPlayer;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputFilter;
 import android.util.Log;
 import android.util.TypedValue;
@@ -23,12 +29,15 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.MimeTypeMap;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.VideoView;
 
+import java.util.ArrayList;
 import java.util.Locale;
 
 import org.json.JSONObject;
@@ -550,10 +559,11 @@ public final class TextReactionStickerHelper
             Context context = layout.getContext();
             final TextView button = createStickerButton(context);
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                dp(context, 48),
-                dp(context, 50),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 0x50
             );
+            params.bottomMargin = dp(context, 7);
             params.rightMargin = dp(context, 64);
             button.setLayoutParams(params);
             layout.addView(button);
@@ -621,8 +631,8 @@ public final class TextReactionStickerHelper
             Context context = layout.getContext();
             final TextView button = createStickerButton(context);
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                dp(context, 40),
-                dp(context, 48),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 0x15
             );
             params.rightMargin = dp(context, 80);
@@ -694,13 +704,38 @@ public final class TextReactionStickerHelper
         button.setId(STICKER_BUTTON_ID);
         button.setText("Sticker");
         button.setTextColor(0xFFFFFFFF);
-        button.setTextSize(13f);
-        button.setGravity(0x11);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        button.setTypeface(null, Typeface.BOLD);
+        button.setSingleLine(true);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(context, 14), dp(context, 6), dp(context, 14), dp(context, 6));
+        button.setMinHeight(dp(context, 36));
+        button.setClickable(true);
+        button.setFocusable(true);
         button.setContentDescription(tr("Gửi ảnh đã chọn thành sticker", "Send the selected photo as a sticker"));
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(0xFF172C45);
-        background.setCornerRadius(dp(context, 14));
-        button.setBackground(background);
+
+        int radius = dp(context, 20);
+        int strokeWidth = Math.max(1, dp(context, 1));
+
+        GradientDrawable normalBg = new GradientDrawable();
+        normalBg.setColor(0xFF0068FF);
+        normalBg.setCornerRadius(radius);
+        normalBg.setStroke(strokeWidth, 0x55FFFFFF);
+
+        GradientDrawable pressedBg = new GradientDrawable();
+        pressedBg.setColor(0xFF0050C8);
+        pressedBg.setCornerRadius(radius);
+        pressedBg.setStroke(strokeWidth, 0xAAFFFFFF);
+
+        StateListDrawable states = new StateListDrawable();
+        states.addState(new int[] { android.R.attr.state_pressed }, pressedBg);
+        states.addState(new int[] {}, normalBg);
+        button.setBackground(states);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
+        {
+            button.setElevation(dp(context, 4));
+        }
         return button;
     }
 
@@ -855,7 +890,7 @@ public final class TextReactionStickerHelper
                             @Override
                             public void run()
                             {
-                                if (durationMs > 6000L)
+                                if (durationMs > 10000L)
                                 {
                                     showVideoTrimDialog(context, app, chatUid, uri, durationMs, previewRoot, button, closePreview);
                                 }
@@ -923,7 +958,23 @@ public final class TextReactionStickerHelper
     )
     {
         final android.os.Handler mainHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-        final VideoProgressUi progressUi = showVideoProgressDialog(context);
+        final java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean(false);
+        final VideoProgressUi[] progressUiRef = new VideoProgressUi[1];
+        Runnable onCancel = new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                if (cancelled.compareAndSet(false, true) == true)
+                {
+                    dismissVideoProgressDialog(progressUiRef[0]);
+                    button.setEnabled(true);
+                    toast(context, tr("Đã hủy chuyển đổi GIF.", "GIF conversion cancelled."));
+                }
+            }
+        };
+        progressUiRef[0] = showVideoProgressDialog(context, onCancel);
+        final VideoProgressUi progressUi = progressUiRef[0];
         new Thread(new Runnable()
         {
             @Override
@@ -936,22 +987,44 @@ public final class TextReactionStickerHelper
                         @Override
                         public void onProgress(final int current, final int total, final String message)
                         {
+                            if (cancelled.get() == true)
+                            {
+                                return;
+                            }
                             mainHandler.post(new Runnable()
                             {
                                 @Override
                                 public void run()
                                 {
+                                    if (cancelled.get() == true)
+                                    {
+                                        return;
+                                    }
                                     updateVideoProgressDialog(progressUi, current, total, message);
                                 }
                             });
                         }
                     };
-                    final String local = VideoToGifConverter.convertVideoToGif(app, uri, startMs, endMs, false, callback);
+                    final String local = VideoToGifConverter.convertVideoToGif(app, uri, startMs, endMs, false, callback, cancelled);
                     mainHandler.post(new Runnable()
                     {
                         @Override
                         public void run()
                         {
+                            if (cancelled.get() == true)
+                            {
+                                if (local != null && local.isEmpty() == false)
+                                {
+                                    try
+                                    {
+                                        new File(local).delete();
+                                    }
+                                    catch (Throwable ignored)
+                                    {
+                                    }
+                                }
+                                return;
+                            }
                             updateVideoProgressDialog(progressUi, 100, 100, tr("Đang gửi GIF động...", "Sending animated GIF..."));
                             sendResolvedGif(chatUid, local, previewRoot, button, closePreview);
                             dismissVideoProgressDialog(progressUi);
@@ -961,11 +1034,15 @@ public final class TextReactionStickerHelper
                 catch (Throwable t)
                 {
                     Log.e(LOG_TAG, "Video sticker conversion failed", t);
-                    button.post(new Runnable()
+                    mainHandler.post(new Runnable()
                     {
                         @Override
                         public void run()
                         {
+                            if (cancelled.get() == true)
+                            {
+                                return;
+                            }
                             dismissVideoProgressDialog(progressUi);
                             button.setEnabled(true);
                             toast(context, tr("Không chuyển được video sang GIF.", "Could not convert video to GIF."));
@@ -1025,103 +1102,150 @@ public final class TextReactionStickerHelper
         final boolean closePreview
     )
     {
+        final long maxWindowMs = 10000L;
         try
         {
             final long minWindowMs = 500L;
-            final long maxWindowMs = 6000L;
             final long[] range = new long[] { 0L, Math.min(durationMs, maxWindowMs) };
             final boolean[] updating = new boolean[] { false };
             final boolean[] confirmed = new boolean[] { false };
-
-            boolean dark = isDarkTheme(context);
-            int cardColor;
-            int titleColor;
-            int labelColor;
-            int cancelBgColor;
-            int cancelTextColor;
-            if (dark == true)
-            {
-                cardColor = 0xFF1F242D;
-                titleColor = Color.WHITE;
-                labelColor = 0xFFD5DBE6;
-                cancelBgColor = 0xFF2E3542;
-                cancelTextColor = 0xFFD5DBE6;
-            }
-            else
-            {
-                cardColor = Color.WHITE;
-                titleColor = 0xFF182230;
-                labelColor = 0xFF475467;
-                cancelBgColor = 0xFFEAECF0;
-                cancelTextColor = 0xFF344054;
-            }
+            final boolean[] dismissed = new boolean[] { false };
+            final boolean[] cleaned = new boolean[] { false };
+            final boolean[] videoPrepared = new boolean[] { false };
+            final boolean[] isSeeking = new boolean[] { false };
+            final boolean[] isScrubbing = new boolean[] { false };
+            final long[] lastSeekAtMs = new long[] { 0L };
+            final MediaPlayer[] playerRef = new MediaPlayer[] { null };
+            final Handler previewHandler = new Handler(Looper.getMainLooper());
+            final List<Bitmap> thumbBitmaps = new ArrayList<Bitmap>();
 
             final Dialog dialog = new Dialog(context);
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dialog.setCancelable(true);
-            dialog.setCanceledOnTouchOutside(true);
+            dialog.setCanceledOnTouchOutside(false);
 
             LinearLayout container = new LinearLayout(context);
             container.setOrientation(LinearLayout.VERTICAL);
-            int padH = dp(context, 20);
-            int padV = dp(context, 18);
+            int padH = dp(context, 16);
+            int padV = dp(context, 14);
             container.setPadding(padH, padV, padH, padV);
 
             GradientDrawable cardBg = new GradientDrawable();
-            cardBg.setColor(cardColor);
-            cardBg.setCornerRadius(dp(context, 16));
+            cardBg.setColor(0xFF0E0F12);
+            cardBg.setCornerRadius(dp(context, 18));
+            cardBg.setStroke(Math.max(1, dp(context, 1)), 0x22FFFFFF);
             container.setBackground(cardBg);
 
-            TextView title = new TextView(context);
-            title.setText(tr("Cắt video sang GIF (tối đa 6s)", "Trim video for GIF (max 6s)"));
-            title.setTextColor(titleColor);
-            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
-            title.setTypeface(null, Typeface.BOLD);
-            LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+            LinearLayout headerRow = new LinearLayout(context);
+            headerRow.setOrientation(LinearLayout.HORIZONTAL);
+            headerRow.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams headerParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             );
-            titleParams.bottomMargin = dp(context, 10);
-            container.addView(title, titleParams);
+            headerParams.bottomMargin = dp(context, 8);
+
+            TextView title = new TextView(context);
+            title.setText(tr("Cắt video GIF", "Trim video GIF"));
+            title.setTextColor(Color.WHITE);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            title.setTypeface(null, Typeface.BOLD);
+            headerRow.addView(title, new LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            ));
+
+            final TextView totalLabel = new TextView(context);
+            totalLabel.setText(tr("Tổng: ", "Total: ") + formatTrimTime(durationMs));
+            totalLabel.setTextColor(0xFF98A2B3);
+            totalLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            headerRow.addView(totalLabel, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ));
+            container.addView(headerRow, headerParams);
 
             final TextView rangeLabel = new TextView(context);
-            rangeLabel.setTextColor(0xFF0068FF);
-            rangeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+            rangeLabel.setTextColor(0xFF4DA3FF);
+            rangeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             rangeLabel.setTypeface(null, Typeface.BOLD);
             LinearLayout.LayoutParams rangeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             );
-            rangeParams.bottomMargin = dp(context, 14);
+            rangeParams.bottomMargin = dp(context, 8);
             container.addView(rangeLabel, rangeParams);
 
+            FrameLayout filmstripFrame = new FrameLayout(context);
+            GradientDrawable filmstripBg = new GradientDrawable();
+            filmstripBg.setColor(0xFF1A1D24);
+            filmstripBg.setCornerRadius(dp(context, 8));
+            filmstripBg.setStroke(dp(context, 2), 0xFF0068FF);
+            filmstripFrame.setBackground(filmstripBg);
+            int stripPad = dp(context, 2);
+            filmstripFrame.setPadding(stripPad, stripPad, stripPad, stripPad);
+            LinearLayout.LayoutParams filmstripFrameParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(context, 52)
+            );
+            filmstripFrameParams.bottomMargin = dp(context, 8);
+
+            final LinearLayout filmstripRow = new LinearLayout(context);
+            filmstripRow.setOrientation(LinearLayout.HORIZONTAL);
+            filmstripRow.setGravity(Gravity.CENTER);
+            filmstripFrame.addView(filmstripRow, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+
+            final TextView stripLoading = new TextView(context);
+            stripLoading.setText(tr("Đang tải khung hình...", "Loading filmstrip..."));
+            stripLoading.setTextColor(0xFF8C94A3);
+            stripLoading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            stripLoading.setGravity(Gravity.CENTER);
+            filmstripFrame.addView(stripLoading, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+            container.addView(filmstripFrame, filmstripFrameParams);
+
+            LinearLayout seekLabelsRow = new LinearLayout(context);
+            seekLabelsRow.setOrientation(LinearLayout.HORIZONTAL);
             final TextView startLabel = new TextView(context);
-            startLabel.setTextColor(labelColor);
-            startLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            container.addView(startLabel, new LinearLayout.LayoutParams(
+            startLabel.setTextColor(0xFFD5DBE6);
+            startLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            seekLabelsRow.addView(startLabel, new LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            ));
+
+            final TextView endLabel = new TextView(context);
+            endLabel.setTextColor(0xFFD5DBE6);
+            endLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            endLabel.setGravity(Gravity.END);
+            seekLabelsRow.addView(endLabel, new LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            ));
+            container.addView(seekLabelsRow, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ));
 
-            final SeekBar startBar = new SeekBar(context);
             int safeMax = (int) Math.min(durationMs, (long) Integer.MAX_VALUE);
+
+            final SeekBar startBar = new SeekBar(context);
             startBar.setMax(safeMax);
             startBar.setProgress((int) range[0]);
             LinearLayout.LayoutParams startBarParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             );
-            startBarParams.topMargin = dp(context, 4);
-            startBarParams.bottomMargin = dp(context, 12);
+            startBarParams.topMargin = dp(context, 2);
             container.addView(startBar, startBarParams);
-
-            final TextView endLabel = new TextView(context);
-            endLabel.setTextColor(labelColor);
-            endLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            container.addView(endLabel, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ));
 
             final SeekBar endBar = new SeekBar(context);
             endBar.setMax(safeMax);
@@ -1130,9 +1254,134 @@ public final class TextReactionStickerHelper
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             );
-            endBarParams.topMargin = dp(context, 4);
-            endBarParams.bottomMargin = dp(context, 18);
+            endBarParams.topMargin = dp(context, 2);
+            endBarParams.bottomMargin = dp(context, 10);
             container.addView(endBar, endBarParams);
+
+            FrameLayout videoContainer = new FrameLayout(context);
+            GradientDrawable videoBg = new GradientDrawable();
+            videoBg.setColor(0xFF000000);
+            videoBg.setCornerRadius(dp(context, 12));
+            videoContainer.setBackground(videoBg);
+            LinearLayout.LayoutParams videoContainerParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            );
+            videoContainerParams.bottomMargin = dp(context, 12);
+
+            final VideoView videoView = new VideoView(context);
+            FrameLayout.LayoutParams videoParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER
+            );
+            videoContainer.addView(videoView, videoParams);
+            container.addView(videoContainer, videoContainerParams);
+
+            final Runnable seekToStart = new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    if (dismissed[0] == true || videoPrepared[0] == false)
+                    {
+                        return;
+                    }
+                    int targetMs = (int) range[0];
+                    isSeeking[0] = true;
+                    lastSeekAtMs[0] = android.os.SystemClock.uptimeMillis();
+                    try
+                    {
+                        MediaPlayer mp = playerRef[0];
+                        if (mp != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                        {
+                            mp.seekTo((long) targetMs, MediaPlayer.SEEK_CLOSEST);
+                        }
+                        else
+                        {
+                            videoView.seekTo(targetMs);
+                        }
+                    }
+                    catch (Throwable ignored)
+                    {
+                        isSeeking[0] = false;
+                    }
+                }
+            };
+
+            final Runnable loopTick = new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    if (dismissed[0] == true)
+                    {
+                        return;
+                    }
+                    try
+                    {
+                        if (videoPrepared[0] == true && isScrubbing[0] == false && videoView.isPlaying() == true)
+                        {
+                            long now = android.os.SystemClock.uptimeMillis();
+                            if (isSeeking[0] == true && now - lastSeekAtMs[0] > 1500L)
+                            {
+                                isSeeking[0] = false;
+                            }
+                            if (isSeeking[0] == false)
+                            {
+                                int pos = videoView.getCurrentPosition();
+                                if (pos >= (int) range[1])
+                                {
+                                    seekToStart.run();
+                                }
+                            }
+                        }
+                    }
+                    catch (Throwable ignored)
+                    {
+                    }
+                    previewHandler.postDelayed(this, 100L);
+                }
+            };
+
+            final Runnable cleanup = new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    if (cleaned[0] == true)
+                    {
+                        return;
+                    }
+                    cleaned[0] = true;
+                    dismissed[0] = true;
+                    previewHandler.removeCallbacks(loopTick);
+                    try
+                    {
+                        videoView.stopPlayback();
+                    }
+                    catch (Throwable ignored)
+                    {
+                    }
+                    try
+                    {
+                        filmstripRow.removeAllViews();
+                    }
+                    catch (Throwable ignored)
+                    {
+                    }
+                    for (int i = 0; i < thumbBitmaps.size(); i = i + 1)
+                    {
+                        Bitmap bmp = thumbBitmaps.get(i);
+                        if (bmp != null && bmp.isRecycled() == false)
+                        {
+                            bmp.recycle();
+                        }
+                    }
+                    thumbBitmaps.clear();
+                }
+            };
 
             final Runnable updateLabels = new Runnable()
             {
@@ -1140,16 +1389,136 @@ public final class TextReactionStickerHelper
                 public void run()
                 {
                     long lenMs = range[1] - range[0];
-                    String prefix = tr("Đã chọn: ", "Selected: ");
                     rangeLabel.setText(
-                        prefix + formatTrimTime(range[0]) + " -> " + formatTrimTime(range[1]) +
-                        " (" + formatTrimSeconds(lenMs) + "s)"
+                        formatTrimTime(range[0]) + "  →  " + formatTrimTime(range[1]) +
+                        " (" + formatTrimSeconds(lenMs) + "s / 10.0s)"
                     );
                     startLabel.setText(tr("Bắt đầu: ", "Start: ") + formatTrimTime(range[0]));
                     endLabel.setText(tr("Kết thúc: ", "End: ") + formatTrimTime(range[1]));
                 }
             };
             updateLabels.run();
+
+            String previewSource = VideoToGifConverter.unwrapZaloMediaUri(uri);
+            videoView.setVideoURI(Uri.parse(previewSource));
+            videoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener()
+            {
+                @Override
+                public void onPrepared(MediaPlayer mp)
+                {
+                    if (dismissed[0] == true)
+                    {
+                        return;
+                    }
+                    playerRef[0] = mp;
+                    videoPrepared[0] = true;
+                    try
+                    {
+                        mp.setVolume(0f, 0f);
+                        mp.setLooping(false);
+                        mp.setOnSeekCompleteListener(new MediaPlayer.OnSeekCompleteListener()
+                        {
+                            @Override
+                            public void onSeekComplete(MediaPlayer mediaPlayer)
+                            {
+                                isSeeking[0] = false;
+                            }
+                        });
+                        if (range[0] > 0L)
+                        {
+                            seekToStart.run();
+                        }
+                        videoView.start();
+                        previewHandler.removeCallbacks(loopTick);
+                        previewHandler.postDelayed(loopTick, 100L);
+                    }
+                    catch (Throwable ignored)
+                    {
+                    }
+                }
+            });
+            videoView.setOnCompletionListener(new MediaPlayer.OnCompletionListener()
+            {
+                @Override
+                public void onCompletion(MediaPlayer mp)
+                {
+                    if (dismissed[0] == true || isScrubbing[0] == true)
+                    {
+                        return;
+                    }
+                    try
+                    {
+                        seekToStart.run();
+                        videoView.start();
+                    }
+                    catch (Throwable ignored)
+                    {
+                    }
+                }
+            });
+            videoView.setOnErrorListener(new MediaPlayer.OnErrorListener()
+            {
+                @Override
+                public boolean onError(MediaPlayer mp, int what, int extra)
+                {
+                    Log.w(LOG_TAG, "Trim dialog preview error what=" + what + " extra=" + extra);
+                    return true;
+                }
+            });
+
+            final int thumbHeightPx = dp(context, 48);
+            new Thread(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    final List<Bitmap> thumbs = VideoToGifConverter.extractPreviewThumbnails(app, uri, 10, thumbHeightPx);
+                    previewHandler.post(new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            if (dismissed[0] == true)
+                            {
+                                for (int i = 0; i < thumbs.size(); i = i + 1)
+                                {
+                                    Bitmap bmp = thumbs.get(i);
+                                    if (bmp != null && bmp.isRecycled() == false)
+                                    {
+                                        bmp.recycle();
+                                    }
+                                }
+                                return;
+                            }
+                            if (thumbs.isEmpty() == true)
+                            {
+                                stripLoading.setText(tr("Không có ảnh xem trước", "No preview frames"));
+                                return;
+                            }
+                            stripLoading.setVisibility(View.GONE);
+                            filmstripRow.removeAllViews();
+                            for (int i = 0; i < thumbs.size(); i = i + 1)
+                            {
+                                Bitmap bmp = thumbs.get(i);
+                                if (bmp == null)
+                                {
+                                    continue;
+                                }
+                                thumbBitmaps.add(bmp);
+                                ImageView iv = new ImageView(context);
+                                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                                iv.setImageBitmap(bmp);
+                                LinearLayout.LayoutParams ivParams = new LinearLayout.LayoutParams(
+                                    0,
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    1f
+                                );
+                                filmstripRow.addView(iv, ivParams);
+                            }
+                        }
+                    });
+                }
+            }, "ZaloMorpheTrimThumbs").start();
 
             startBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener()
             {
@@ -1195,17 +1564,43 @@ public final class TextReactionStickerHelper
                         seekBar.setProgress((int) range[0]);
                     }
                     updateLabels.run();
+                    if (fromUser == true && videoPrepared[0] == true && isSeeking[0] == false)
+                    {
+                        isSeeking[0] = true;
+                        lastSeekAtMs[0] = android.os.SystemClock.uptimeMillis();
+                        try
+                        {
+                            videoView.seekTo((int) range[0]);
+                        }
+                        catch (Throwable ignored)
+                        {
+                            isSeeking[0] = false;
+                        }
+                    }
                     updating[0] = false;
                 }
 
                 @Override
                 public void onStartTrackingTouch(SeekBar seekBar)
                 {
+                    isScrubbing[0] = true;
                 }
 
                 @Override
                 public void onStopTrackingTouch(SeekBar seekBar)
                 {
+                    isScrubbing[0] = false;
+                    seekToStart.run();
+                    try
+                    {
+                        if (videoPrepared[0] == true && videoView.isPlaying() == false)
+                        {
+                            videoView.start();
+                        }
+                    }
+                    catch (Throwable ignored)
+                    {
+                    }
                 }
             });
 
@@ -1253,55 +1648,92 @@ public final class TextReactionStickerHelper
                         seekBar.setProgress((int) range[1]);
                     }
                     updateLabels.run();
+                    if (fromUser == true && videoPrepared[0] == true && isSeeking[0] == false)
+                    {
+                        isSeeking[0] = true;
+                        lastSeekAtMs[0] = android.os.SystemClock.uptimeMillis();
+                        try
+                        {
+                            videoView.seekTo((int) range[1]);
+                        }
+                        catch (Throwable ignored)
+                        {
+                            isSeeking[0] = false;
+                        }
+                    }
                     updating[0] = false;
                 }
 
                 @Override
                 public void onStartTrackingTouch(SeekBar seekBar)
                 {
+                    isScrubbing[0] = true;
                 }
 
                 @Override
                 public void onStopTrackingTouch(SeekBar seekBar)
                 {
+                    isScrubbing[0] = false;
+                    seekToStart.run();
+                    try
+                    {
+                        if (videoPrepared[0] == true && videoView.isPlaying() == false)
+                        {
+                            videoView.start();
+                        }
+                    }
+                    catch (Throwable ignored)
+                    {
+                    }
                 }
             });
 
             LinearLayout buttonRow = new LinearLayout(context);
             buttonRow.setOrientation(LinearLayout.HORIZONTAL);
-            buttonRow.setGravity(Gravity.END);
+            buttonRow.setGravity(Gravity.CENTER_VERTICAL);
 
             TextView cancelBtn = new TextView(context);
             cancelBtn.setText(tr("Hủy", "Cancel"));
-            cancelBtn.setTextColor(cancelTextColor);
-            cancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+            cancelBtn.setTextColor(0xFFD5DBE6);
+            cancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
             cancelBtn.setGravity(Gravity.CENTER);
             cancelBtn.setPadding(dp(context, 18), dp(context, 10), dp(context, 18), dp(context, 10));
             GradientDrawable cancelBg = new GradientDrawable();
-            cancelBg.setColor(cancelBgColor);
-            cancelBg.setCornerRadius(dp(context, 10));
+            cancelBg.setColor(0xFF23262F);
+            cancelBg.setCornerRadius(dp(context, 20));
             cancelBtn.setBackground(cancelBg);
-            LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(
+            buttonRow.addView(cancelBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-            cancelParams.rightMargin = dp(context, 10);
-            buttonRow.addView(cancelBtn, cancelParams);
+            ));
+
+            View spacer = new View(context);
+            buttonRow.addView(spacer, new LinearLayout.LayoutParams(
+                0,
+                1,
+                1f
+            ));
 
             TextView trimBtn = new TextView(context);
-            trimBtn.setText(tr("Cắt & gửi GIF", "Trim & send GIF"));
+            trimBtn.setText("✓");
             trimBtn.setTextColor(Color.WHITE);
-            trimBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+            trimBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
             trimBtn.setTypeface(null, Typeface.BOLD);
             trimBtn.setGravity(Gravity.CENTER);
-            trimBtn.setPadding(dp(context, 18), dp(context, 10), dp(context, 18), dp(context, 10));
+            trimBtn.setContentDescription(tr("Cắt & gửi GIF", "Trim & send GIF"));
             GradientDrawable trimBg = new GradientDrawable();
+            trimBg.setShape(GradientDrawable.OVAL);
             trimBg.setColor(0xFF0068FF);
-            trimBg.setCornerRadius(dp(context, 10));
+            trimBg.setStroke(Math.max(1, dp(context, 1)), 0x66FFFFFF);
             trimBtn.setBackground(trimBg);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
+            {
+                trimBtn.setElevation(dp(context, 4));
+            }
+            int confirmSize = dp(context, 48);
             buttonRow.addView(trimBtn, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                confirmSize,
+                confirmSize
             ));
 
             container.addView(buttonRow, new LinearLayout.LayoutParams(
@@ -1314,6 +1746,7 @@ public final class TextReactionStickerHelper
                 @Override
                 public void onClick(View v)
                 {
+                    cleanup.run();
                     dialog.dismiss();
                     button.setEnabled(true);
                 }
@@ -1325,6 +1758,7 @@ public final class TextReactionStickerHelper
                 public void onClick(View v)
                 {
                     confirmed[0] = true;
+                    cleanup.run();
                     dialog.dismiss();
                     startVideoToGifAndSend(context, app, chatUid, uri, range[0], range[1], previewRoot, button, closePreview);
                 }
@@ -1335,6 +1769,20 @@ public final class TextReactionStickerHelper
                 @Override
                 public void onCancel(DialogInterface d)
                 {
+                    cleanup.run();
+                    if (confirmed[0] == false)
+                    {
+                        button.setEnabled(true);
+                    }
+                }
+            });
+
+            dialog.setOnDismissListener(new DialogInterface.OnDismissListener()
+            {
+                @Override
+                public void onDismiss(DialogInterface d)
+                {
+                    cleanup.run();
                     if (confirmed[0] == false)
                     {
                         button.setEnabled(true);
@@ -1348,15 +1796,17 @@ public final class TextReactionStickerHelper
             {
                 window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
                 int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
-                int dialogWidth = Math.min(screenWidth - dp(context, 40), dp(context, 420));
-                window.setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+                int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
+                int dialogWidth = Math.round((float) screenWidth * 0.94f);
+                int dialogHeight = Math.round((float) screenHeight * 0.82f);
+                window.setLayout(dialogWidth, dialogHeight);
             }
             dialog.show();
         }
         catch (Throwable t)
         {
             Log.e(LOG_TAG, "Video trim dialog failed", t);
-            startVideoToGifAndSend(context, app, chatUid, uri, 0L, Math.min(durationMs, 6000L), previewRoot, button, closePreview);
+            startVideoToGifAndSend(context, app, chatUid, uri, 0L, Math.min(durationMs, maxWindowMs), previewRoot, button, closePreview);
         }
     }
 
@@ -1376,11 +1826,11 @@ public final class TextReactionStickerHelper
         }
     }
 
-    private static VideoProgressUi showVideoProgressDialog(Context context)
+    private static VideoProgressUi showVideoProgressDialog(Context context, final Runnable onCancel)
     {
         try
         {
-            Dialog dialog = new Dialog(context);
+            final Dialog dialog = new Dialog(context);
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dialog.setCancelable(false);
             dialog.setCanceledOnTouchOutside(false);
@@ -1423,10 +1873,38 @@ public final class TextReactionStickerHelper
             statusText.setTextColor(0xFFD5DBE6);
             statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
             statusText.setGravity(Gravity.CENTER);
-            container.addView(statusText, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-            ));
+            );
+            statusParams.bottomMargin = dp(context, 14);
+            container.addView(statusText, statusParams);
+
+            if (onCancel != null)
+            {
+                TextView cancelBtn = new TextView(context);
+                cancelBtn.setText(tr("Hủy", "Cancel"));
+                cancelBtn.setTextColor(0xFFFFFFFF);
+                cancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+                cancelBtn.setGravity(Gravity.CENTER);
+                cancelBtn.setPadding(dp(context, 24), dp(context, 8), dp(context, 24), dp(context, 8));
+                GradientDrawable cancelBg = new GradientDrawable();
+                cancelBg.setColor(0xFF343B48);
+                cancelBg.setCornerRadius(dp(context, 18));
+                cancelBtn.setBackground(cancelBg);
+                cancelBtn.setOnClickListener(new View.OnClickListener()
+                {
+                    @Override
+                    public void onClick(View v)
+                    {
+                        onCancel.run();
+                    }
+                });
+                container.addView(cancelBtn, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ));
+            }
 
             dialog.setContentView(container);
             Window window = dialog.getWindow();

@@ -7,6 +7,7 @@ import java.util.List;
 import org.json.JSONObject;
 
 import io.github.huutien113.extension.zalo.ZaloConfig;
+import io.github.huutien113.extension.zalo.settings.SettingsBridge;
 
 /**
  * Send core of the "Rich text formatting" patch.
@@ -58,6 +59,7 @@ public final class RichTextSend {
 
     private static Capture capture;
     private static Slot slot;
+    private static volatile int textScalePercent = 100;
     /** What the last flattening found (log only): consumed by the next build if it is recent. */
     private static String trace;
     private static long traceAt;
@@ -71,6 +73,54 @@ public final class RichTextSend {
     /** True when the Nezumi toggle is on; also the toolbar's visibility switch. */
     public static boolean isEnabled() {
         return ZaloConfig.getBoolean("enable_rich_text_formatting", true);
+    }
+
+    public static int getTextScalePercent() {
+        return textScalePercent;
+    }
+
+    public static void setTextScalePercent(int percent) {
+        int value = percent;
+        if (value <= 0) {
+            value = 100;
+        }
+        if (value < 40) {
+            value = 40;
+        }
+        if (value > 600) {
+            value = 600;
+        }
+        textScalePercent = value;
+    }
+
+    public static Object applyTextScale(Object existing) {
+        try {
+            if (isEnabled() == false) {
+                return existing;
+            }
+            int scale = textScalePercent;
+            if (scale <= 0 || scale == 100) {
+                return existing;
+            }
+            Object target = existing;
+            if (target == null) {
+                String clsName = SettingsBridge.getMeta("richTextLlngClass");
+                if (clsName == null || clsName.isEmpty() == true) {
+                    clsName = "lng";
+                }
+                Class<?> llngCls = Class.forName(clsName);
+                target = llngCls.getDeclaredConstructor().newInstance();
+            }
+            Field sizeField = target.getClass().getField("a");
+            int current = sizeField.getInt(target);
+            if (current <= 0 || current == 100) {
+                sizeField.setInt(target, scale);
+            }
+            return target;
+        } catch (Throwable failure) {
+            RichTextLog.logSwallowedOnce(TAG, "apply text scale failed", failure);
+            return existing;
+        }
     }
 
     private static synchronized void setTrace(String value) {

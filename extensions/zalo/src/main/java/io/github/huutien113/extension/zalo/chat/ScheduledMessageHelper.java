@@ -5,18 +5,22 @@ import android.app.AlarmManager;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -79,7 +83,14 @@ public final class ScheduledMessageHelper
     private static final String KEY_ATT_PATH = "path";
     private static final String KEY_ATT_KIND = "kind";
     private static final String KEY_ATT_NAME = "name";
+    private static final String KEY_ATT_CLOUD_KEY = "cloudKey";
+    private static final String MY_DOCUMENTS_UID = "204278670";
+    private static final String KEY_PREF_AUTO_DELETE_CLOUD = "scheduled_auto_delete_my_docs";
+    private static final ThreadLocal<String> sPendingPreUploadKey = new ThreadLocal<String>();
+    private static final java.util.Map<String, Object> sPreUploadedByKey =
+        java.util.Collections.synchronizedMap(new java.util.HashMap<String, Object>());
     private static final String KIND_IMAGE = "image";
+    private static final String KIND_VIDEO = "video";
     private static final String KIND_FILE = "file";
     private static final String KEY_SCHEDULED_AT = "scheduledAtMs";
     private static final String KEY_STATUS = "status";
@@ -109,11 +120,15 @@ public final class ScheduledMessageHelper
     private static WeakReference<Object> sLastChatView = null;
     private static WeakReference<Object> sLastSender = null;
     private static Object sLastSenderRef = null;
+    private static final java.util.Map<String, Object> sSendersByUid =
+        java.util.Collections.synchronizedMap(new java.util.HashMap<String, Object>());
     private static boolean sSenderEverCaptured = false;
     private static volatile String sLastChatName = "";
     private static String sLastChatUid = "";
     private static Context sAppContext = null;
     private static boolean sPollScheduled = false;
+    private static volatile boolean sAlarmReceiverRegistered = false;
+    private static final String ACTION_SCHEDULED_MESSAGE = "io.github.huutien113.zalo.SCHEDULED_MESSAGE";
 
     private static final Runnable POLL_RUNNABLE = new Runnable()
     {
@@ -154,6 +169,7 @@ public final class ScheduledMessageHelper
         if (ctx != null)
         {
             sAppContext = ctx.getApplicationContext();
+            ensureAlarmReceiverRegistered(sAppContext);
             Object chatViewSender = findSenderInChatView(chatView);
             if (chatViewSender != null)
             {
@@ -233,6 +249,18 @@ public final class ScheduledMessageHelper
         {
             JSONObject item = new JSONObject();
             long id = System.currentTimeMillis();
+            boolean hasPreUploadMedia = false;
+            for (int i = 0; i < safeAttachments.length(); i = i + 1)
+            {
+                JSONObject att = safeAttachments.optJSONObject(i);
+                if (att == null)
+                {
+                    continue;
+                }
+                String cloudKey = "sched_" + id + "_" + i;
+                att.put(KEY_ATT_CLOUD_KEY, cloudKey);
+                hasPreUploadMedia = true;
+            }
             item.put(KEY_ID, id);
             item.put(KEY_CHAT_UID, targetUid);
             item.put(KEY_CHAT_NAME, sLastChatName);
@@ -242,6 +270,18 @@ public final class ScheduledMessageHelper
             item.put(KEY_STATUS, STATUS_PENDING);
             arr.put(item);
             saveQueue(appCtx, arr);
+            if (hasPreUploadMedia == true)
+            {
+                Toast.makeText(
+                    appCtx,
+                    pick(
+                        "Uploading attachments temporarily to My Documents for scheduled send...",
+                        "Đang gửi tạm tệp/ảnh/video vào Cloud của tôi (My Documents) để chờ tự gửi..."
+                    ),
+                    Toast.LENGTH_LONG
+                ).show();
+                preUploadAttachmentsToCloud(safeAttachments);
+            }
             registerAlarmFallback(appCtx, id, scheduledAtMs);
             scheduleNextPoll(appCtx);
         }
@@ -805,6 +845,7 @@ public final class ScheduledMessageHelper
         state.selectedIds.addAll(stillPresent);
         updateManageActionBar(state);
 
+        List<JSONObject> sortedItems = new ArrayList<JSONObject>();
         for (int i = 0; i < arr.length(); i = i + 1)
         {
             JSONObject obj = arr.optJSONObject(i);
@@ -812,7 +853,53 @@ public final class ScheduledMessageHelper
             {
                 continue;
             }
-            View card = buildScheduledItemCard(state, obj, fmt, refreshCallback);
+            sortedItems.add(obj);
+        }
+        java.util.Collections.sort(sortedItems, new java.util.Comparator<JSONObject>()
+        {
+            @Override
+            public int compare(JSONObject a, JSONObject b)
+            {
+                String statusA = a.optString(KEY_STATUS, STATUS_PENDING);
+                String statusB = b.optString(KEY_STATUS, STATUS_PENDING);
+                boolean pendingA = STATUS_PENDING.equals(statusA);
+                boolean pendingB = STATUS_PENDING.equals(statusB);
+                if (pendingA == true && pendingB == false)
+                {
+                    return -1;
+                }
+                if (pendingA == false && pendingB == true)
+                {
+                    return 1;
+                }
+                long timeA = a.optLong(KEY_SCHEDULED_AT, 0L);
+                long timeB = b.optLong(KEY_SCHEDULED_AT, 0L);
+                if (pendingA == true)
+                {
+                    if (timeA < timeB)
+                    {
+                        return -1;
+                    }
+                    if (timeA > timeB)
+                    {
+                        return 1;
+                    }
+                    return 0;
+                }
+                if (timeA > timeB)
+                {
+                    return -1;
+                }
+                if (timeA < timeB)
+                {
+                    return 1;
+                }
+                return 0;
+            }
+        });
+        for (int i = 0; i < sortedItems.size(); i = i + 1)
+        {
+            View card = buildScheduledItemCard(state, sortedItems.get(i), fmt, refreshCallback);
             state.listContainer.addView(card);
         }
     }
@@ -1055,6 +1142,12 @@ public final class ScheduledMessageHelper
             String uid = obj.optString(KEY_CHAT_UID, "");
             String text = obj.optString(KEY_TEXT, "");
             JSONArray attachments = readAttachmentsFromItem(obj);
+            long wakeTimeoutMs = 30000L;
+            if (attachments != null && attachments.length() > 0)
+            {
+                wakeTimeoutMs = 180000L;
+            }
+            acquireTimedWakeLock(context, wakeTimeoutMs);
             String errorReason = tryDispatch(uid, text, attachments);
             try
             {
@@ -1151,6 +1244,7 @@ public final class ScheduledMessageHelper
         if (uid != null && uid.length() > 0)
         {
             sLastChatUid = uid;
+            sSendersByUid.put(uid, sender);
         }
         String name = extractSenderChatName(sender);
         if (name != null && name.length() > 0)
@@ -1623,7 +1717,7 @@ public final class ScheduledMessageHelper
         pickerRowParams.setMargins(0, dp(dialogCtx, 6), 0, dp(dialogCtx, 8));
 
         TextView photoButton = new TextView(dialogCtx);
-        photoButton.setText(pick("+ Attach image", "+ Đính kèm ảnh"));
+        photoButton.setText(pick("+ Image / Video", "+ Ảnh / Video"));
         photoButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.0f);
         photoButton.setTypeface(Typeface.DEFAULT_BOLD);
         photoButton.setTextColor(palette.primary);
@@ -1805,15 +1899,26 @@ public final class ScheduledMessageHelper
                 }
                 if (resultCode == Activity.RESULT_OK && data != null && activity != null)
                 {
-                    String kind = KIND_IMAGE;
-                    if (requestCode == REQUEST_CODE_PICK_SCHEDULE_FILE)
-                    {
-                        kind = KIND_FILE;
-                    }
                     List<Uri> pickedUris = extractPickedUris(data);
                     for (int i = 0; i < pickedUris.size(); i = i + 1)
                     {
                         Uri uri = pickedUris.get(i);
+                        String kind;
+                        if (requestCode == REQUEST_CODE_PICK_SCHEDULE_FILE)
+                        {
+                            kind = KIND_FILE;
+                        }
+                        else
+                        {
+                            if (isVideoUri(activity, uri) == true)
+                            {
+                                kind = KIND_VIDEO;
+                            }
+                            else
+                            {
+                                kind = KIND_IMAGE;
+                            }
+                        }
                         JSONObject att = copyPickedAttachment(activity, uri, kind, i);
                         if (att != null)
                         {
@@ -1915,6 +2020,7 @@ public final class ScheduledMessageHelper
     {
         String kind = item.optString(KEY_ATT_KIND, KIND_FILE);
         boolean isImage = KIND_IMAGE.equals(kind);
+        boolean isVideo = KIND_VIDEO.equals(kind);
         String name = item.optString(KEY_ATT_NAME, "").trim();
         if (name.length() == 0)
         {
@@ -1929,6 +2035,10 @@ public final class ScheduledMessageHelper
             if (isImage == true)
             {
                 name = "image";
+            }
+            else if (isVideo == true)
+            {
+                name = "video";
             }
             else
             {
@@ -1951,6 +2061,11 @@ public final class ScheduledMessageHelper
         {
             badge.setText(pick("[Image]", "[Ảnh]"));
             badgeColor = palette.accent;
+        }
+        else if (isVideo == true)
+        {
+            badge.setText("[Video]");
+            badgeColor = palette.primary;
         }
         else
         {
@@ -2066,6 +2181,7 @@ public final class ScheduledMessageHelper
             return "";
         }
         int imageCount = 0;
+        int videoCount = 0;
         int fileCount = 0;
         for (int i = 0; i < attachments.length(); i = i + 1)
         {
@@ -2079,30 +2195,51 @@ public final class ScheduledMessageHelper
             {
                 imageCount = imageCount + 1;
             }
+            else if (KIND_VIDEO.equals(kind) == true)
+            {
+                videoCount = videoCount + 1;
+            }
             else
             {
                 fileCount = fileCount + 1;
             }
         }
         boolean english = ZaloStrings.isEnglish(null);
-        String imgPart = "";
-        String filePart = "";
+        List<String> parts = new ArrayList<String>();
         if (imageCount > 0)
         {
             if (english == true)
             {
                 if (imageCount == 1)
                 {
-                    imgPart = "1 image";
+                    parts.add("1 image");
                 }
                 else
                 {
-                    imgPart = imageCount + " images";
+                    parts.add(imageCount + " images");
                 }
             }
             else
             {
-                imgPart = imageCount + " ảnh";
+                parts.add(imageCount + " ảnh");
+            }
+        }
+        if (videoCount > 0)
+        {
+            if (english == true)
+            {
+                if (videoCount == 1)
+                {
+                    parts.add("1 video");
+                }
+                else
+                {
+                    parts.add(videoCount + " videos");
+                }
+            }
+            else
+            {
+                parts.add(videoCount + " video");
             }
         }
         if (fileCount > 0)
@@ -2111,27 +2248,28 @@ public final class ScheduledMessageHelper
             {
                 if (fileCount == 1)
                 {
-                    filePart = "1 file";
+                    parts.add("1 file");
                 }
                 else
                 {
-                    filePart = fileCount + " files";
+                    parts.add(fileCount + " files");
                 }
             }
             else
             {
-                filePart = fileCount + " tệp";
+                parts.add(fileCount + " tệp");
             }
         }
-        if (imgPart.length() > 0 && filePart.length() > 0)
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.size(); i = i + 1)
         {
-            return imgPart + ", " + filePart;
+            if (i > 0)
+            {
+                sb.append(", ");
+            }
+            sb.append(parts.get(i));
         }
-        if (imgPart.length() > 0)
-        {
-            return imgPart;
-        }
-        return filePart;
+        return sb.toString();
     }
 
     private static void launchImagePicker(Context context)
@@ -2149,15 +2287,47 @@ public final class ScheduledMessageHelper
         try
         {
             Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-            intent.setType("image/*");
+            intent.setType("*/*");
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/*", "video/*" });
             intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             activity.startActivityForResult(intent, REQUEST_CODE_PICK_SCHEDULE_IMAGE);
         }
         catch (Throwable ignored)
         {
-            Toast.makeText(context, pick("Cannot open image picker", "Không thể mở trình chọn ảnh"), Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, pick("Cannot open media picker", "Không thể mở trình chọn ảnh/video"), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private static boolean isVideoUri(Context context, Uri uri)
+    {
+        if (context == null || uri == null)
+        {
+            return false;
+        }
+        try
+        {
+            String mime = context.getContentResolver().getType(uri);
+            if (mime != null && mime.toLowerCase(java.util.Locale.ROOT).startsWith("video/") == true)
+            {
+                return true;
+            }
+        }
+        catch (Throwable ignored)
+        {
+        }
+        String name = resolveDisplayName(context, uri, KIND_FILE).toLowerCase(java.util.Locale.ROOT);
+        if (name.endsWith(".mp4") == true
+            || name.endsWith(".mov") == true
+            || name.endsWith(".mkv") == true
+            || name.endsWith(".webm") == true
+            || name.endsWith(".avi") == true
+            || name.endsWith(".3gp") == true
+            || name.endsWith(".m4v") == true)
+        {
+            return true;
+        }
+        return false;
     }
 
     private static void launchFilePicker(Context context)
@@ -2244,6 +2414,10 @@ public final class ScheduledMessageHelper
             {
                 name = "image";
             }
+            else if (KIND_VIDEO.equals(kind) == true)
+            {
+                name = "video";
+            }
             else
             {
                 name = "file";
@@ -2270,6 +2444,10 @@ public final class ScheduledMessageHelper
             if (ext.length() == 0 && KIND_IMAGE.equals(kind) == true)
             {
                 ext = "jpg";
+            }
+            else if (ext.length() == 0 && KIND_VIDEO.equals(kind) == true)
+            {
+                ext = "mp4";
             }
             if (ext.length() > 0)
             {
@@ -2413,59 +2591,27 @@ public final class ScheduledMessageHelper
 
     private static String tryDispatchText(String targetUid, String text)
     {
-        Object sender = getActiveSender();
-        if (sender == null)
+        if (targetUid == null || targetUid.length() == 0)
         {
-            if (sSenderEverCaptured == true)
-            {
-                return "no_sender_gc";
-            }
-            return "no_sender_never_captured";
+            return "empty_chat_uid";
         }
-        String sendMethodName = SettingsBridge.getMeta(META_SEND_METHOD);
-        if (sendMethodName == null || sendMethodName.length() == 0)
+        try
         {
-            return "no_send_method_meta";
+            Class<?> senderCls = Class.forName("h8o");
+            Method pMethod = senderCls.getMethod("P", String.class, String.class);
+            pMethod.invoke(null, targetUid, text);
+            Log.i(LOG_TAG, "Dispatched scheduled text via h8o.P to uid=" + targetUid);
+            return null;
         }
-        Method[] methods = sender.getClass().getMethods();
-        for (int i = 0; i < methods.length; i = i + 1)
+        catch (Throwable t)
         {
-            Method m = methods[i];
-            if (sendMethodName.equals(m.getName()) == false)
+            String msg = t.getMessage();
+            if (msg == null || msg.length() == 0)
             {
-                continue;
+                return "text_" + t.getClass().getSimpleName();
             }
-            Class<?>[] params = m.getParameterTypes();
-            if (params.length == 9 && params[0] == String.class && params[1] == String.class)
-            {
-                try
-                {
-                    m.setAccessible(true);
-                    if (targetUid == null || targetUid.length() == 0)
-                    {
-                        return "empty_chat_uid";
-                    }
-                    Object trackingInfo = createTrackingInfo(params[8]);
-                    if (trackingInfo == null)
-                    {
-                        return "no_tracking_info";
-                    }
-                    m.invoke(sender, text, targetUid, null, null, null, Boolean.FALSE, Boolean.FALSE, null, trackingInfo);
-                    Log.i(LOG_TAG, "Dispatched scheduled text to uid=" + targetUid);
-                    return null;
-                }
-                catch (Throwable t)
-                {
-                    String msg = t.getMessage();
-                    if (msg == null || msg.length() == 0)
-                    {
-                        return t.getClass().getSimpleName();
-                    }
-                    return t.getClass().getSimpleName() + ": " + msg;
-                }
-            }
+            return "text_" + t.getClass().getSimpleName() + ": " + msg;
         }
-        return "send_method_not_found";
     }
 
     private static String tryDispatchPhoto(String targetUid, String imagePath, String caption)
@@ -2522,7 +2668,199 @@ public final class ScheduledMessageHelper
         }
     }
 
-    private static String tryDispatchFile(String targetUid, String filePath)
+    private static String createVideoThumbnail(String videoPath)
+    {
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        FileOutputStream fos = null;
+        try
+        {
+            retriever.setDataSource(videoPath);
+            Bitmap bmp = retriever.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+            if (bmp == null)
+            {
+                return "";
+            }
+            File videoFile = new File(videoPath);
+            File thumbFile = new File(videoFile.getParentFile(), videoFile.getName() + "_thumb.jpg");
+            fos = new FileOutputStream(thumbFile, false);
+            bmp.compress(Bitmap.CompressFormat.JPEG, 80, fos);
+            fos.flush();
+            bmp.recycle();
+            return thumbFile.getAbsolutePath();
+        }
+        catch (Throwable ignored)
+        {
+            return "";
+        }
+        finally
+        {
+            if (fos != null)
+            {
+                try
+                {
+                    fos.close();
+                }
+                catch (Throwable ignored)
+                {
+                }
+            }
+            try
+            {
+                retriever.release();
+            }
+            catch (Throwable ignored)
+            {
+            }
+        }
+    }
+
+    private static void setFieldValue(Object target, String fieldName, Object value)
+    {
+        try
+        {
+            Field field = target.getClass().getField(fieldName);
+            field.set(target, value);
+        }
+        catch (Throwable ignored)
+        {
+        }
+    }
+
+    private static int parseIntSafe(String raw, int fallback)
+    {
+        if (raw == null || raw.length() == 0)
+        {
+            return fallback;
+        }
+        try
+        {
+            return Integer.parseInt(raw.trim());
+        }
+        catch (Throwable ignored)
+        {
+            return fallback;
+        }
+    }
+
+    private static long parseLongSafe(String raw, long fallback)
+    {
+        if (raw == null || raw.length() == 0)
+        {
+            return fallback;
+        }
+        try
+        {
+            return Long.parseLong(raw.trim());
+        }
+        catch (Throwable ignored)
+        {
+            return fallback;
+        }
+    }
+
+    private static String tryDispatchVideo(String targetUid, String videoPath, String caption)
+    {
+        try
+        {
+            File videoFile = new File(videoPath);
+            if (videoFile.exists() == false || videoFile.isFile() == false)
+            {
+                return "video_missing";
+            }
+            long durationMs = 0L;
+            int width = 0;
+            int height = 0;
+            int rotation = 0;
+            int bitrate = 0;
+            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+            try
+            {
+                retriever.setDataSource(videoPath);
+                durationMs = parseLongSafe(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION), 0L);
+                width = parseIntSafe(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH), 0);
+                height = parseIntSafe(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT), 0);
+                rotation = parseIntSafe(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION), 0);
+                bitrate = parseIntSafe(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE), 0);
+            }
+            catch (Throwable ignored)
+            {
+            }
+            finally
+            {
+                try
+                {
+                    retriever.release();
+                }
+                catch (Throwable ignored)
+                {
+                }
+            }
+            String thumbPath = createVideoThumbnail(videoPath);
+            long fileSize = videoFile.length();
+            String safeCaption = "";
+            if (caption != null)
+            {
+                safeCaption = caption;
+            }
+            Class<?> hrsCls = Class.forName("hrs");
+            Object hrsObj = hrsCls.getDeclaredConstructor().newInstance();
+            setFieldValue(hrsObj, "a", videoPath);
+            if (thumbPath.length() > 0)
+            {
+                setFieldValue(hrsObj, "c", thumbPath);
+            }
+            setFieldValue(hrsObj, "f", safeCaption);
+            setFieldValue(hrsObj, "g", Long.valueOf(durationMs));
+            setFieldValue(hrsObj, "j", Integer.valueOf(width));
+            setFieldValue(hrsObj, "k", Integer.valueOf(height));
+            setFieldValue(hrsObj, "l", Integer.valueOf(width));
+            setFieldValue(hrsObj, "m", Integer.valueOf(height));
+            setFieldValue(hrsObj, "n", Integer.valueOf(bitrate));
+            setFieldValue(hrsObj, "s", Integer.valueOf(rotation));
+            setFieldValue(hrsObj, "z", Long.valueOf(fileSize));
+            setFieldValue(hrsObj, "A", Long.valueOf(fileSize));
+            setFieldValue(hrsObj, "B", Boolean.FALSE);
+            setFieldValue(hrsObj, "C", Boolean.FALSE);
+
+            Class<?> senderCls = Class.forName("h8o");
+            Class<?> p7oCls = Class.forName("p7o");
+            Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
+            Method[] methods = senderCls.getMethods();
+            for (int i = 0; i < methods.length; i = i + 1)
+            {
+                Method m = methods[i];
+                if ("b0".equals(m.getName()) == false)
+                {
+                    continue;
+                }
+                Class<?>[] params = m.getParameterTypes();
+                if (params.length == 6
+                    && params[0] == String.class
+                    && params[1] == hrsCls
+                    && params[2] == boolean.class
+                    && params[3] == p7oCls
+                    && params[4] == String.class)
+                {
+                    m.setAccessible(true);
+                    m.invoke(null, targetUid, hrsObj, Boolean.FALSE, p7oObj, "", null);
+                    Log.i(LOG_TAG, "Dispatched scheduled video to uid=" + targetUid);
+                    return null;
+                }
+            }
+            return "video_method_not_found";
+        }
+        catch (Throwable t)
+        {
+            String msg = t.getMessage();
+            if (msg == null || msg.length() == 0)
+            {
+                return "video_" + t.getClass().getSimpleName();
+            }
+            return "video_" + t.getClass().getSimpleName() + ": " + msg;
+        }
+    }
+
+    private static String tryDispatchFile(String targetUid, String filePath, String displayName)
     {
         try
         {
@@ -2531,6 +2869,11 @@ public final class ScheduledMessageHelper
             {
                 return "file_missing";
             }
+            String safeName = displayName;
+            if (safeName == null || safeName.trim().length() == 0)
+            {
+                safeName = file.getName();
+            }
             Class<?> senderCls = Class.forName("h8o");
             Class<?> p7oCls = Class.forName("p7o");
             Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
@@ -2538,20 +2881,23 @@ public final class ScheduledMessageHelper
             for (int i = 0; i < methods.length; i = i + 1)
             {
                 Method m = methods[i];
-                if ("G".equals(m.getName()) == false)
+                if ("X".equals(m.getName()) == false)
                 {
                     continue;
                 }
                 Class<?>[] params = m.getParameterTypes();
-                if (params.length == 6
+                if (params.length == 7
                     && params[0] == String.class
                     && params[1] == String.class
-                    && params[4] == String.class
-                    && params[5] == int.class)
+                    && params[2] == String.class
+                    && params[3] == int.class
+                    && params[4] == p7oCls
+                    && params[5] == String.class
+                    && params[6] == long.class)
                 {
                     m.setAccessible(true);
-                    m.invoke(null, targetUid, filePath, null, p7oObj, "", Integer.valueOf(-1));
-                    Log.i(LOG_TAG, "Dispatched scheduled file to uid=" + targetUid);
+                    m.invoke(null, targetUid, filePath, safeName, Integer.valueOf(0), p7oObj, "", Long.valueOf(0L));
+                    Log.i(LOG_TAG, "Dispatched scheduled file via h8o.X to uid=" + targetUid + " name=" + safeName);
                     return null;
                 }
             }
@@ -2568,11 +2914,404 @@ public final class ScheduledMessageHelper
         }
     }
 
+    public static void onOutgoingMessageCreated(Object h04)
+    {
+        if (h04 == null)
+        {
+            return;
+        }
+        String key = sPendingPreUploadKey.get();
+        if (key == null || key.length() == 0)
+        {
+            return;
+        }
+        if (sPreUploadedByKey.containsKey(key) == false)
+        {
+            sPreUploadedByKey.put(key, h04);
+            Log.i(LOG_TAG, "Captured pre-uploaded My Documents message for key=" + key);
+        }
+    }
+
+    public static void onOutgoingQueueItem(Object item)
+    {
+        if (item == null)
+        {
+            return;
+        }
+        String key = sPendingPreUploadKey.get();
+        if (key == null || key.length() == 0)
+        {
+            return;
+        }
+        try
+        {
+            if ("uln".equals(item.getClass().getName()) == true)
+            {
+                Field msgField = item.getClass().getField("b");
+                Object h04 = msgField.get(item);
+                if (h04 != null)
+                {
+                    onOutgoingMessageCreated(h04);
+                }
+            }
+        }
+        catch (Throwable ignored)
+        {
+        }
+    }
+
+    private static void preUploadAttachmentsToCloud(final JSONArray attachments)
+    {
+        if (attachments == null || attachments.length() == 0)
+        {
+            return;
+        }
+        for (int i = 0; i < attachments.length(); i = i + 1)
+        {
+            JSONObject att = attachments.optJSONObject(i);
+            if (att == null)
+            {
+                continue;
+            }
+            String kind = att.optString(KEY_ATT_KIND, KIND_FILE);
+            String path = att.optString(KEY_ATT_PATH, "").trim();
+            String name = att.optString(KEY_ATT_NAME, "").trim();
+            String cloudKey = att.optString(KEY_ATT_CLOUD_KEY, "").trim();
+            if (path.length() == 0 || cloudKey.length() == 0)
+            {
+                continue;
+            }
+            sPendingPreUploadKey.set(cloudKey);
+            try
+            {
+                if (KIND_IMAGE.equals(kind) == true)
+                {
+                    tryDispatchPhoto(MY_DOCUMENTS_UID, path, "");
+                }
+                else if (KIND_VIDEO.equals(kind) == true)
+                {
+                    tryDispatchVideo(MY_DOCUMENTS_UID, path, "");
+                }
+                else
+                {
+                    tryDispatchFile(MY_DOCUMENTS_UID, path, name);
+                }
+            }
+            catch (Throwable t)
+            {
+                Log.w(LOG_TAG, "Pre-upload to My Documents failed for " + cloudKey, t);
+            }
+            finally
+            {
+                sPendingPreUploadKey.remove();
+            }
+        }
+    }
+
+    private static boolean hasRemoteMediaUrl(Object rf4)
+    {
+        if (rf4 == null)
+        {
+            return false;
+        }
+        try
+        {
+            Field[] fields = rf4.getClass().getFields();
+            for (int i = 0; i < fields.length; i = i + 1)
+            {
+                Field f = fields[i];
+                if (f.getType() != String.class)
+                {
+                    continue;
+                }
+                Object val = f.get(rf4);
+                if ((val instanceof String) == false)
+                {
+                    continue;
+                }
+                String s = ((String) val).trim();
+                if (s.startsWith("http://") == true || s.startsWith("https://") == true)
+                {
+                    return true;
+                }
+            }
+        }
+        catch (Throwable ignored)
+        {
+        }
+        return false;
+    }
+
+    private static void scheduleDeleteBatchFromMyDocuments(final List<Object> messages)
+    {
+        if (messages == null || messages.isEmpty() == true)
+        {
+            return;
+        }
+        if (ZaloConfig.getBoolean(KEY_PREF_AUTO_DELETE_CLOUD, false) == false)
+        {
+            return;
+        }
+        final List<Object> copy = new ArrayList<Object>(messages);
+        MAIN_HANDLER.postDelayed(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                new Thread(new Runnable()
+                {
+                    @Override
+                    public void run()
+                    {
+                        try
+                        {
+                            List<Object> msgIds = new ArrayList<Object>();
+                            for (int i = 0; i < copy.size(); i = i + 1)
+                            {
+                                Object h04Obj = copy.get(i);
+                                if (h04Obj == null)
+                                {
+                                    continue;
+                                }
+                                try
+                                {
+                                    Field idField = h04Obj.getClass().getField("b");
+                                    Object msgId = idField.get(h04Obj);
+                                    if (msgId != null)
+                                    {
+                                        String cli = "";
+                                        String gmi = "";
+                                        try
+                                        {
+                                            Object aVal = msgId.getClass().getField("a").get(msgId);
+                                            Object bVal = msgId.getClass().getField("b").get(msgId);
+                                            if (aVal != null)
+                                            {
+                                                cli = String.valueOf(aVal);
+                                            }
+                                            if (bVal != null)
+                                            {
+                                                gmi = String.valueOf(bVal);
+                                            }
+                                        }
+                                        catch (Throwable ignored)
+                                        {
+                                        }
+                                        Log.i(LOG_TAG, "Cloud delete target cmi=" + cli + " gmi=" + gmi);
+                                        msgIds.add(msgId);
+                                    }
+                                }
+                                catch (Throwable ignored)
+                                {
+                                }
+                            }
+                            if (msgIds.isEmpty() == true)
+                            {
+                                return;
+                            }
+                            Class<?> n8gCls = Class.forName("n8g");
+                            Method cloudDelMethod = n8gCls.getMethod("i", String.class, List.class);
+                            cloudDelMethod.invoke(null, MY_DOCUMENTS_UID, msgIds);
+                            Log.i(LOG_TAG, "Deleted temp messages from My Documents via n8g.i count=" + msgIds.size());
+                        }
+                        catch (Throwable t)
+                        {
+                            Log.w(LOG_TAG, "My Documents cloud delete via n8g.i failed", t);
+                        }
+                    }
+                }, "ZaloSchedCloudDelete").start();
+            }
+        }, 3000L);
+    }
+
+    private static Object tryForwardPreUploadedPhoto(String targetUid, String cloudKey)
+    {
+        if (cloudKey == null || cloudKey.length() == 0)
+        {
+            return null;
+        }
+        Object h04 = sPreUploadedByKey.get(cloudKey);
+        if (h04 == null)
+        {
+            return null;
+        }
+        try
+        {
+            Field f1Field = h04.getClass().getField("F1");
+            Object rf4 = f1Field.get(h04);
+            Class<?> qg4Cls = Class.forName("qg4");
+            if (rf4 == null || qg4Cls.isInstance(rf4) == false)
+            {
+                return null;
+            }
+            if (hasRemoteMediaUrl(rf4) == false)
+            {
+                return null;
+            }
+            Class<?> senderCls = Class.forName("h8o");
+            Class<?> h04Cls = Class.forName("h04");
+            Class<?> p7oCls = Class.forName("p7o");
+            Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
+            Method[] methods = senderCls.getMethods();
+            for (int i = 0; i < methods.length; i = i + 1)
+            {
+                Method m = methods[i];
+                if ("p".equals(m.getName()) == false)
+                {
+                    continue;
+                }
+                Class<?>[] params = m.getParameterTypes();
+                if (params.length == 7
+                    && params[0] == String.class
+                    && params[1] == h04Cls
+                    && params[2] == qg4Cls
+                    && params[3] == boolean.class
+                    && params[4] == p7oCls
+                    && params[5] == String.class)
+                {
+                    m.setAccessible(true);
+                    m.invoke(null, targetUid, h04, rf4, Boolean.FALSE, p7oObj, "", null);
+                    sPreUploadedByKey.remove(cloudKey);
+                    Log.i(LOG_TAG, "Forwarded pre-uploaded photo from My Documents to uid=" + targetUid);
+                    return h04;
+                }
+            }
+        }
+        catch (Throwable t)
+        {
+            Log.w(LOG_TAG, "Forward pre-uploaded photo failed", t);
+        }
+        return null;
+    }
+
+    private static Object tryForwardPreUploadedVideo(String targetUid, String cloudKey)
+    {
+        if (cloudKey == null || cloudKey.length() == 0)
+        {
+            return null;
+        }
+        Object h04 = sPreUploadedByKey.get(cloudKey);
+        if (h04 == null)
+        {
+            return null;
+        }
+        try
+        {
+            Field f1Field = h04.getClass().getField("F1");
+            Object rf4 = f1Field.get(h04);
+            Class<?> ph4Cls = Class.forName("ph4");
+            Class<?> rf4Cls = Class.forName("rf4");
+            if (rf4 == null || ph4Cls.isInstance(rf4) == false)
+            {
+                return null;
+            }
+            if (hasRemoteMediaUrl(rf4) == false)
+            {
+                return null;
+            }
+            Class<?> senderCls = Class.forName("h8o");
+            Class<?> p7oCls = Class.forName("p7o");
+            Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
+            Method[] methods = senderCls.getMethods();
+            for (int i = 0; i < methods.length; i = i + 1)
+            {
+                Method m = methods[i];
+                if ("s".equals(m.getName()) == false)
+                {
+                    continue;
+                }
+                Class<?>[] params = m.getParameterTypes();
+                if (params.length == 9
+                    && params[0] == String.class
+                    && params[1] == String.class
+                    && params[2] == rf4Cls
+                    && params[3] == String.class
+                    && params[4] == boolean.class
+                    && params[5] == p7oCls
+                    && params[6] == String.class
+                    && params[7] == boolean.class)
+                {
+                    m.setAccessible(true);
+                    m.invoke(null, targetUid, "", rf4, "", Boolean.FALSE, p7oObj, "", Boolean.FALSE, null);
+                    sPreUploadedByKey.remove(cloudKey);
+                    Log.i(LOG_TAG, "Forwarded pre-uploaded video from My Documents to uid=" + targetUid);
+                    return h04;
+                }
+            }
+        }
+        catch (Throwable t)
+        {
+            Log.w(LOG_TAG, "Forward pre-uploaded video failed", t);
+        }
+        return null;
+    }
+
+    private static Object tryForwardPreUploadedFile(String targetUid, String cloudKey)
+    {
+        if (cloudKey == null || cloudKey.length() == 0)
+        {
+            return null;
+        }
+        Object h04 = sPreUploadedByKey.get(cloudKey);
+        if (h04 == null)
+        {
+            return null;
+        }
+        try
+        {
+            Field f1Field = h04.getClass().getField("F1");
+            Object rf4 = f1Field.get(h04);
+            Class<?> zf4Cls = Class.forName("zf4");
+            if (rf4 == null || zf4Cls.isInstance(rf4) == false)
+            {
+                return null;
+            }
+            if (hasRemoteMediaUrl(rf4) == false)
+            {
+                return null;
+            }
+            Class<?> senderCls = Class.forName("h8o");
+            Class<?> h04Cls = Class.forName("h04");
+            Class<?> p7oCls = Class.forName("p7o");
+            Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
+            Method[] methods = senderCls.getMethods();
+            for (int i = 0; i < methods.length; i = i + 1)
+            {
+                Method m = methods[i];
+                if ("W".equals(m.getName()) == false)
+                {
+                    continue;
+                }
+                Class<?>[] params = m.getParameterTypes();
+                if (params.length == 6
+                    && params[0] == String.class
+                    && params[1] == h04Cls
+                    && params[2] == int.class
+                    && params[3] == p7oCls
+                    && params[4] == String.class
+                    && params[5] == long.class)
+                {
+                    m.setAccessible(true);
+                    m.invoke(null, targetUid, h04, Integer.valueOf(0), p7oObj, "", Long.valueOf(0L));
+                    sPreUploadedByKey.remove(cloudKey);
+                    Log.i(LOG_TAG, "Forwarded pre-uploaded file from My Documents to uid=" + targetUid);
+                    return h04;
+                }
+            }
+        }
+        catch (Throwable t)
+        {
+            Log.w(LOG_TAG, "Forward pre-uploaded file failed", t);
+        }
+        return null;
+    }
+
     private static String tryDispatch(String chatUid, String text, JSONArray attachments)
     {
         boolean hasText = text != null && text.length() > 0;
-        List<String> imagePaths = new ArrayList<String>();
-        List<String> filePaths = new ArrayList<String>();
+        List<JSONObject> imageItems = new ArrayList<JSONObject>();
+        List<JSONObject> videoItems = new ArrayList<JSONObject>();
+        List<JSONObject> fileItems = new ArrayList<JSONObject>();
         if (attachments != null)
         {
             for (int i = 0; i < attachments.length(); i = i + 1)
@@ -2590,17 +3329,22 @@ public final class ScheduledMessageHelper
                 String kind = att.optString(KEY_ATT_KIND, KIND_FILE);
                 if (KIND_IMAGE.equals(kind) == true)
                 {
-                    imagePaths.add(path);
+                    imageItems.add(att);
+                }
+                else if (KIND_VIDEO.equals(kind) == true)
+                {
+                    videoItems.add(att);
                 }
                 else
                 {
-                    filePaths.add(path);
+                    fileItems.add(att);
                 }
             }
         }
-        boolean hasImages = imagePaths.isEmpty() == false;
-        boolean hasFiles = filePaths.isEmpty() == false;
-        if (hasText == false && hasImages == false && hasFiles == false)
+        boolean hasImages = imageItems.isEmpty() == false;
+        boolean hasVideos = videoItems.isEmpty() == false;
+        boolean hasFiles = fileItems.isEmpty() == false;
+        if (hasText == false && hasImages == false && hasVideos == false && hasFiles == false)
         {
             return "empty_text";
         }
@@ -2617,7 +3361,7 @@ public final class ScheduledMessageHelper
         {
             targetUid = sLastChatUid;
         }
-        if (hasImages == false && hasFiles == false)
+        if (hasImages == false && hasVideos == false && hasFiles == false)
         {
             return tryDispatchText(targetUid, text);
         }
@@ -2626,31 +3370,7 @@ public final class ScheduledMessageHelper
             return "empty_chat_uid";
         }
         String firstError = null;
-        boolean textSent = false;
-        for (int i = 0; i < imagePaths.size(); i = i + 1)
-        {
-            String caption = "";
-            if (i == 0 && hasText == true)
-            {
-                caption = text;
-            }
-            String imgErr = tryDispatchPhoto(targetUid, imagePaths.get(i), caption);
-            if (imgErr == null)
-            {
-                if (i == 0 && hasText == true)
-                {
-                    textSent = true;
-                }
-            }
-            else
-            {
-                if (firstError == null)
-                {
-                    firstError = imgErr;
-                }
-            }
-        }
-        if (hasText == true && textSent == false)
+        if (hasText == true)
         {
             String textErr = tryDispatchText(targetUid, text);
             if (textErr != null && firstError == null)
@@ -2658,28 +3378,158 @@ public final class ScheduledMessageHelper
                 firstError = textErr;
             }
         }
-        for (int i = 0; i < filePaths.size(); i = i + 1)
+        List<Object> cloudToDelete = new ArrayList<Object>();
+        for (int i = 0; i < imageItems.size(); i = i + 1)
         {
-            String fileErr = tryDispatchFile(targetUid, filePaths.get(i));
+            JSONObject imgItem = imageItems.get(i);
+            String imgPath = imgItem.optString(KEY_ATT_PATH, "").trim();
+            String cloudKey = imgItem.optString(KEY_ATT_CLOUD_KEY, "").trim();
+            Object forwardedMsg = tryForwardPreUploadedPhoto(targetUid, cloudKey);
+            if (forwardedMsg != null)
+            {
+                cloudToDelete.add(forwardedMsg);
+                continue;
+            }
+            String imgErr = tryDispatchPhoto(targetUid, imgPath, "");
+            if (imgErr != null && firstError == null)
+            {
+                firstError = imgErr;
+            }
+        }
+        for (int i = 0; i < videoItems.size(); i = i + 1)
+        {
+            JSONObject vidItem = videoItems.get(i);
+            String vidPath = vidItem.optString(KEY_ATT_PATH, "").trim();
+            String cloudKey = vidItem.optString(KEY_ATT_CLOUD_KEY, "").trim();
+            Object forwardedMsg = tryForwardPreUploadedVideo(targetUid, cloudKey);
+            if (forwardedMsg != null)
+            {
+                cloudToDelete.add(forwardedMsg);
+                continue;
+            }
+            String vidErr = tryDispatchVideo(targetUid, vidPath, "");
+            if (vidErr != null && firstError == null)
+            {
+                firstError = vidErr;
+            }
+        }
+        for (int i = 0; i < fileItems.size(); i = i + 1)
+        {
+            JSONObject fileItem = fileItems.get(i);
+            String cloudKey = fileItem.optString(KEY_ATT_CLOUD_KEY, "").trim();
+            Object forwardedMsg = tryForwardPreUploadedFile(targetUid, cloudKey);
+            if (forwardedMsg != null)
+            {
+                cloudToDelete.add(forwardedMsg);
+                continue;
+            }
+            String fileErr = tryDispatchFile(
+                targetUid,
+                fileItem.optString(KEY_ATT_PATH, "").trim(),
+                fileItem.optString(KEY_ATT_NAME, "").trim()
+            );
             if (fileErr != null && firstError == null)
             {
                 firstError = fileErr;
             }
         }
+        if (cloudToDelete.isEmpty() == false)
+        {
+            scheduleDeleteBatchFromMyDocuments(cloudToDelete);
+        }
         return firstError;
+    }
+
+    private static void ensureAlarmReceiverRegistered(Context context)
+    {
+        if (context == null || sAlarmReceiverRegistered == true)
+        {
+            return;
+        }
+        try
+        {
+            final Context appCtx = context.getApplicationContext();
+            BroadcastReceiver receiver = new BroadcastReceiver()
+            {
+                @Override
+                public void onReceive(Context ctx, Intent intent)
+                {
+                    if (intent == null)
+                    {
+                        return;
+                    }
+                    if (ACTION_SCHEDULED_MESSAGE.equals(intent.getAction()) == false)
+                    {
+                        return;
+                    }
+                    acquireTimedWakeLock(appCtx, 180000L);
+                    MAIN_HANDLER.post(new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            checkAndDispatchDue(appCtx);
+                            scheduleNextPoll(appCtx);
+                        }
+                    });
+                }
+            };
+            IntentFilter filter = new IntentFilter(ACTION_SCHEDULED_MESSAGE);
+            if (Build.VERSION.SDK_INT >= 33)
+            {
+                appCtx.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            }
+            else
+            {
+                appCtx.registerReceiver(receiver, filter);
+            }
+            sAlarmReceiverRegistered = true;
+            Log.i(LOG_TAG, "Registered dynamic alarm receiver for scheduled messages");
+        }
+        catch (Throwable t)
+        {
+            Log.w(LOG_TAG, "Failed to register alarm receiver", t);
+        }
+    }
+
+    private static void acquireTimedWakeLock(Context context, long timeoutMs)
+    {
+        if (context == null)
+        {
+            return;
+        }
+        try
+        {
+            Object svc = context.getSystemService(Context.POWER_SERVICE);
+            if ((svc instanceof android.os.PowerManager) == false)
+            {
+                return;
+            }
+            android.os.PowerManager pm = (android.os.PowerManager) svc;
+            android.os.PowerManager.WakeLock wl = pm.newWakeLock(
+                android.os.PowerManager.PARTIAL_WAKE_LOCK,
+                "HTZaloPatches:ScheduledDispatch"
+            );
+            wl.setReferenceCounted(false);
+            wl.acquire(timeoutMs);
+        }
+        catch (Throwable ignored)
+        {
+        }
     }
 
     private static void registerAlarmFallback(Context context, long id, long triggerAtMs)
     {
         try
         {
+            ensureAlarmReceiverRegistered(context);
             Object svc = context.getSystemService(Context.ALARM_SERVICE);
             if ((svc instanceof AlarmManager) == false)
             {
                 return;
             }
             AlarmManager am = (AlarmManager) svc;
-            Intent intent = new Intent("io.github.huutien113.zalo.SCHEDULED_MESSAGE");
+            Intent intent = new Intent(ACTION_SCHEDULED_MESSAGE);
             intent.setPackage(context.getPackageName());
             intent.putExtra(KEY_ID, id);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
@@ -2688,6 +3538,25 @@ public final class ScheduledMessageHelper
                 flags = flags | PendingIntent.FLAG_IMMUTABLE;
             }
             PendingIntent pi = PendingIntent.getBroadcast(context, (int) (id & 0x7fffffff), intent, flags);
+            if (Build.VERSION.SDK_INT >= 23)
+            {
+                try
+                {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi);
+                    return;
+                }
+                catch (Throwable ignored)
+                {
+                }
+                try
+                {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi);
+                    return;
+                }
+                catch (Throwable ignored)
+                {
+                }
+            }
             am.set(AlarmManager.RTC_WAKEUP, triggerAtMs, pi);
         }
         catch (Throwable ignored)

@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import io.github.huutien113.patches.zalo.bypass.bypassSignaturePatch
@@ -198,6 +199,54 @@ val scheduledMessagePatch = bytecodePatch(
                         const/4 v0, 0x1
                         return v0
                         """.trimIndent(),
+                    )
+                    break
+                }
+            }
+        }
+
+        val h8oDef = classDefByOrNull("Lh8o;")
+        if (h8oDef != null) {
+            val mutH8o = mutableClassDefBy(h8oDef)
+            for (m in mutH8o.methods) {
+                if (m.name == "T" &&
+                    m.parameterTypes.size == 4 &&
+                    m.parameterTypes[1].toString() == STRING &&
+                    m.parameterTypes[3].toString() == "I" &&
+                    isObjectType(m.returnType) == true &&
+                    m.implementation != null
+                ) {
+                    val insns = m.implementation!!.instructions
+                    var idx = insns.size - 1
+                    while (idx >= 0) {
+                        val insn = insns[idx]
+                        if (insn.opcode == Opcode.RETURN_OBJECT && (insn is OneRegisterInstruction) == true) {
+                            val reg = insn.registerA
+                            m.addInstruction(
+                                idx,
+                                "invoke-static/range {v$reg .. v$reg}, $SCHEDULED_HELPER->onOutgoingMessageCreated(Ljava/lang/Object;)V",
+                            )
+                        }
+                        idx = idx - 1
+                    }
+                    break
+                }
+            }
+        }
+
+        val wlnDef = classDefByOrNull("Lwln;")
+        if (wlnDef != null) {
+            val mutWln = mutableClassDefBy(wlnDef)
+            for (m in mutWln.methods) {
+                if (m.name == "d" &&
+                    m.returnType == "V" &&
+                    m.parameterTypes.size == 2 &&
+                    m.parameterTypes[0].toString() == "Ljava/lang/Object;" &&
+                    m.implementation != null
+                ) {
+                    m.addInstruction(
+                        0,
+                        "invoke-static/range {p1 .. p1}, $SCHEDULED_HELPER->onOutgoingQueueItem(Ljava/lang/Object;)V",
                     )
                     break
                 }
