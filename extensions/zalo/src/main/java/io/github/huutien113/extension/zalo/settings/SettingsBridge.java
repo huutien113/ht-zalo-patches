@@ -1,6 +1,7 @@
 package io.github.huutien113.extension.zalo.settings;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -8,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -20,11 +22,13 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.RelativeLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
@@ -527,11 +531,75 @@ public final class SettingsBridge
             Method setTitle = actionBar.getClass().getMethod("setMiddleTitle", String.class);
             setTitle.invoke(actionBar, ZaloStrings.tr(ctx, "moduleName"));
             attachRestartButtonToActionBar(actionBar, ctx);
+            attachSearchOverrideToActionBar(actionBar, viewObj, ctx);
         }
         catch (Throwable t)
         {
             Log.e(LOG_TAG, "onSettingV2ActionBarExit failed", t);
         }
+    }
+
+    private static final String SEARCH_CATEGORY_ID = "ht_patch_search";
+
+    private static SettingsRegistry.Category createSearchCategory(Context ctx)
+    {
+        return new SettingsRegistry.Category(
+            SEARCH_CATEGORY_ID,
+            ZaloStrings.tr(ctx, "searchPatchesTitle"),
+            "",
+            new ArrayList<SettingsRegistry.SubCategory>()
+        );
+    }
+
+    private static void attachSearchOverrideToActionBar(Object actionBar, final Object settingV2ViewObj, final Context ctx)
+    {
+        if (actionBar == null || ctx == null)
+        {
+            return;
+        }
+        try
+        {
+            View.OnClickListener searchListener = new View.OnClickListener()
+            {
+                @Override
+                public void onClick(View v)
+                {
+                    Context targetCtx = v.getContext();
+                    if (targetCtx == null)
+                    {
+                        targetCtx = ctx;
+                    }
+                    openCategory(settingV2ViewObj, createSearchCategory(targetCtx));
+                }
+            };
+            Method setClick = actionBar.getClass().getMethod("setOnClickListenerTrailingButton", View.OnClickListener.class);
+            setClick.invoke(actionBar, searchListener);
+            try
+            {
+                Method getBtn = actionBar.getClass().getMethod("getTrailingButton");
+                Object btnObj = getBtn.invoke(actionBar);
+                if (btnObj instanceof View)
+                {
+                    ((View) btnObj).setOnClickListener(searchListener);
+                }
+            }
+            catch (Throwable ignored)
+            {
+            }
+        }
+        catch (Throwable t)
+        {
+            Log.w(LOG_TAG, "attachSearchOverrideToActionBar failed", t);
+        }
+    }
+
+    private static String safeLower(String raw)
+    {
+        if (raw == null)
+        {
+            return "";
+        }
+        return raw.toLowerCase(java.util.Locale.ROOT);
     }
 
     private static void clearRecentViewClass(Object viewManager, Class<?> targetViewClass)
@@ -766,6 +834,12 @@ public final class SettingsBridge
 
             root.addView(createRestartBanner(ctx));
 
+            if (SEARCH_CATEGORY_ID.equals(category.id) == true)
+            {
+                renderSearchPage(ctx, root, templateHeader, titleColor);
+                return;
+            }
+
             List<SettingsRegistry.SubCategory> subs = category.subCategories;
             for (int i = 0; i < subs.size(); i = i + 1)
             {
@@ -777,7 +851,7 @@ public final class SettingsBridge
                 List<SettingsRegistry.FeatureItem> items = sub.items;
                 for (int j = 0; j < items.size(); j = j + 1)
                 {
-                    final SettingsRegistry.FeatureItem f = items.get(j);
+                    SettingsRegistry.FeatureItem f = items.get(j);
                     boolean showDivider = false;
                     if (j + 1 < items.size())
                     {
@@ -787,104 +861,7 @@ public final class SettingsBridge
                             showDivider = true;
                         }
                     }
-                    if (f.type == SettingsRegistry.TYPE_TEXT)
-                    {
-                        String textVal = f.title;
-                        if (f.titleProvider != null)
-                        {
-                            textVal = f.titleProvider.get();
-                        }
-                        TextView tv = createLabelTextView(ctx, textVal, titleColor, false);
-                        root.addView(tv);
-                        BOUND_FEATURE_VIEWS.add(new FeatureViewBinding(f, tv));
-                        continue;
-                    }
-                    if (f.type == SettingsRegistry.TYPE_BUTTON)
-                    {
-                        if (j > 0)
-                        {
-                            root.addView(createSeparator(ctx));
-                        }
-                        View btn = ListItemHelper.createButton(ctx, f.title, new View.OnClickListener()
-                        {
-                            @Override
-                            public void onClick(View v)
-                            {
-                                if (f.onClick != null)
-                                {
-                                    f.onClick.run();
-                                }
-                            }
-                        });
-                        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT
-                        );
-                        int pad16 = dp(ctx, 16);
-                        lp.setMargins(pad16, dp(ctx, 8), pad16, 0);
-                        btn.setLayoutParams(lp);
-                        root.addView(btn);
-                        continue;
-                    }
-                    RelativeLayout row = ListItemHelper.createListItem(ctx);
-                    root.addView(row);
-                    String titleVal = f.title;
-                    if (f.titleProvider != null)
-                    {
-                        titleVal = f.titleProvider.get();
-                    }
-                    String descVal = f.description;
-                    if (f.descriptionProvider != null)
-                    {
-                        descVal = f.descriptionProvider.get();
-                    }
-                    ListItemHelper.setTitle(row, titleVal);
-                    ListItemHelper.setSubtitle(row, descVal);
-                    ListItemHelper.setDividerVisible(row, showDivider);
-                    if (f.type == SettingsRegistry.TYPE_SWITCH)
-                    {
-                        boolean current = ZaloConfig.getBoolean(ctx, f.key, f.defaultBool);
-                        ListItemHelper.setSwitch(row, current);
-                        ListItemHelper.setCheckedChangeListener(row, new ListItemHelper.BooleanCallback()
-                        {
-                            @Override
-                            public void onChanged(boolean value)
-                            {
-                                ZaloConfig.setBoolean(ctx, f.key, value);
-                                if (f.onSwitchChanged != null)
-                                {
-                                    f.onSwitchChanged.onChanged(value);
-                                }
-                                if (f.requiresRestart == true)
-                                {
-                                    ZaloConfig.markRestartRequired();
-                                    refreshRestartUi();
-                                }
-                            }
-                        });
-                    }
-                    else if (f.type == SettingsRegistry.TYPE_OPTION)
-                    {
-                        ListItemHelper.setShowChevronRight(row, true);
-                        ListItemHelper.setOnClickListener(row, new View.OnClickListener()
-                        {
-                            @Override
-                            public void onClick(View v)
-                            {
-                                if (f.onClick != null)
-                                {
-                                    f.onClick.run();
-                                }
-                            }
-                        });
-                    }
-                    boolean enabled = true;
-                    if (f.enabledProvider != null)
-                    {
-                        enabled = f.enabledProvider.get();
-                    }
-                    applyViewEnabledState(row, enabled);
-                    BOUND_FEATURE_VIEWS.add(new FeatureViewBinding(f, row));
+                    renderFeatureItem(ctx, root, f, titleColor, showDivider, j > 0);
                 }
                 root.addView(createSeparator(ctx));
             }
@@ -896,6 +873,324 @@ public final class SettingsBridge
         catch (Throwable t)
         {
             Log.e(LOG_TAG, "renderSettingPrivateMenu failed", t);
+        }
+    }
+
+    private static void renderFeatureItem(
+        final Context ctx,
+        LinearLayout container,
+        final SettingsRegistry.FeatureItem f,
+        ColorStateList titleColor,
+        boolean showDivider,
+        boolean addButtonSeparator
+    )
+    {
+        try
+        {
+            if (f.type == SettingsRegistry.TYPE_TEXT)
+            {
+                String textVal = f.title;
+                if (f.titleProvider != null)
+                {
+                    textVal = f.titleProvider.get();
+                }
+                TextView tv = createLabelTextView(ctx, textVal, titleColor, false);
+                container.addView(tv);
+                BOUND_FEATURE_VIEWS.add(new FeatureViewBinding(f, tv));
+                return;
+            }
+            if (f.type == SettingsRegistry.TYPE_BUTTON)
+            {
+                if (addButtonSeparator == true)
+                {
+                    container.addView(createSeparator(ctx));
+                }
+                View btn = ListItemHelper.createButton(ctx, f.title, new View.OnClickListener()
+                {
+                    @Override
+                    public void onClick(View v)
+                    {
+                        if (f.onClick != null)
+                        {
+                            f.onClick.run();
+                        }
+                    }
+                });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                int pad16 = dp(ctx, 16);
+                lp.setMargins(pad16, dp(ctx, 8), pad16, 0);
+                btn.setLayoutParams(lp);
+                container.addView(btn);
+                return;
+            }
+            RelativeLayout row = ListItemHelper.createListItem(ctx);
+            container.addView(row);
+            String titleVal = f.title;
+            if (f.titleProvider != null)
+            {
+                titleVal = f.titleProvider.get();
+            }
+            String descVal = f.description;
+            if (f.descriptionProvider != null)
+            {
+                descVal = f.descriptionProvider.get();
+            }
+            ListItemHelper.setTitle(row, titleVal);
+            ListItemHelper.setSubtitle(row, descVal);
+            ListItemHelper.setDividerVisible(row, showDivider);
+            if (f.type == SettingsRegistry.TYPE_SWITCH)
+            {
+                boolean current = ZaloConfig.getBoolean(ctx, f.key, f.defaultBool);
+                ListItemHelper.setSwitch(row, current);
+                ListItemHelper.setCheckedChangeListener(row, new ListItemHelper.BooleanCallback()
+                {
+                    @Override
+                    public void onChanged(boolean value)
+                    {
+                        ZaloConfig.setBoolean(ctx, f.key, value);
+                        if (f.onSwitchChanged != null)
+                        {
+                            f.onSwitchChanged.onChanged(value);
+                        }
+                        if (f.requiresRestart == true)
+                        {
+                            ZaloConfig.markRestartRequired();
+                            refreshRestartUi();
+                        }
+                    }
+                });
+            }
+            else if (f.type == SettingsRegistry.TYPE_OPTION)
+            {
+                ListItemHelper.setShowChevronRight(row, true);
+                ListItemHelper.setOnClickListener(row, new View.OnClickListener()
+                {
+                    @Override
+                    public void onClick(View v)
+                    {
+                        if (f.onClick != null)
+                        {
+                            f.onClick.run();
+                        }
+                    }
+                });
+            }
+            boolean enabled = true;
+            if (f.enabledProvider != null)
+            {
+                enabled = f.enabledProvider.get();
+            }
+            applyViewEnabledState(row, enabled);
+            BOUND_FEATURE_VIEWS.add(new FeatureViewBinding(f, row));
+        }
+        catch (Throwable t)
+        {
+            Log.e(LOG_TAG, "renderFeatureItem failed", t);
+        }
+    }
+
+    private static void renderSearchPage(
+        final Context ctx,
+        LinearLayout root,
+        final TextView templateHeader,
+        final ColorStateList titleColor
+    )
+    {
+        final List<SettingsRegistry.Category> allCategories = SettingsRegistry.buildCategories(ctx);
+        boolean isDark = (ctx.getResources().getConfiguration().uiMode
+            & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+            == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        int fieldBgColor;
+        int fieldTextColor;
+        int hintColor;
+        if (isDark == true)
+        {
+            fieldBgColor = 0xFF252A34;
+            fieldTextColor = 0xFFF2F4F8;
+            hintColor = 0xFF98A2B3;
+        }
+        else
+        {
+            fieldBgColor = 0xFFF1F4F8;
+            fieldTextColor = 0xFF081C36;
+            hintColor = 0xFF6B7280;
+        }
+
+        LinearLayout searchWrap = new LinearLayout(ctx);
+        searchWrap.setOrientation(LinearLayout.HORIZONTAL);
+        searchWrap.setGravity(Gravity.CENTER_VERTICAL);
+        int padH = dp(ctx, 12);
+        int padV = dp(ctx, 6);
+        searchWrap.setPadding(padH, padV, padH, padV);
+        GradientDrawable wrapBg = new GradientDrawable();
+        wrapBg.setColor(fieldBgColor);
+        wrapBg.setCornerRadius(dp(ctx, 12));
+        searchWrap.setBackground(wrapBg);
+        LinearLayout.LayoutParams wrapLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        int m12 = dp(ctx, 12);
+        wrapLp.setMargins(m12, dp(ctx, 10), m12, dp(ctx, 8));
+        searchWrap.setLayoutParams(wrapLp);
+
+        final EditText input = new EditText(ctx);
+        input.setSingleLine(true);
+        input.setHint(ZaloStrings.tr(ctx, "searchPatchesHint"));
+        input.setTextColor(fieldTextColor);
+        input.setHintTextColor(hintColor);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        input.setBackgroundColor(Color.TRANSPARENT);
+        input.setPadding(dp(ctx, 4), dp(ctx, 6), dp(ctx, 4), dp(ctx, 6));
+        searchWrap.addView(input, new LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1.0f
+        ));
+
+        final TextView clearBtn = new TextView(ctx);
+        clearBtn.setText("✕");
+        clearBtn.setTextColor(hintColor);
+        clearBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        clearBtn.setGravity(Gravity.CENTER);
+        clearBtn.setPadding(dp(ctx, 8), dp(ctx, 4), dp(ctx, 4), dp(ctx, 4));
+        clearBtn.setVisibility(View.GONE);
+        clearBtn.setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View v)
+            {
+                input.setText("");
+            }
+        });
+        searchWrap.addView(clearBtn, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        root.addView(searchWrap);
+
+        final LinearLayout resultsContainer = new LinearLayout(ctx);
+        resultsContainer.setOrientation(LinearLayout.VERTICAL);
+        root.addView(resultsContainer, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+
+        final int emptyColor = hintColor;
+        final Runnable populate = new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                resultsContainer.removeAllViews();
+                String query = input.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
+                if (query.length() > 0)
+                {
+                    clearBtn.setVisibility(View.VISIBLE);
+                }
+                else
+                {
+                    clearBtn.setVisibility(View.GONE);
+                }
+                int totalMatches = 0;
+                for (int ci = 0; ci < allCategories.size(); ci = ci + 1)
+                {
+                    SettingsRegistry.Category cat = allCategories.get(ci);
+                    String catTitle = safeLower(cat.title);
+                    for (int si = 0; si < cat.subCategories.size(); si = si + 1)
+                    {
+                        SettingsRegistry.SubCategory sub = cat.subCategories.get(si);
+                        String subTitle = safeLower(sub.title);
+                        ArrayList<SettingsRegistry.FeatureItem> matched = new ArrayList<SettingsRegistry.FeatureItem>();
+                        for (int ii = 0; ii < sub.items.size(); ii = ii + 1)
+                        {
+                            SettingsRegistry.FeatureItem item = sub.items.get(ii);
+                            String itemTitle = safeLower(item.title);
+                            String itemDesc = safeLower(item.description);
+                            boolean isMatch = false;
+                            if (query.length() == 0)
+                            {
+                                isMatch = true;
+                            }
+                            else if (itemTitle.contains(query) == true
+                                || itemDesc.contains(query) == true
+                                || subTitle.contains(query) == true
+                                || catTitle.contains(query) == true)
+                            {
+                                isMatch = true;
+                            }
+                            if (isMatch == true)
+                            {
+                                matched.add(item);
+                            }
+                        }
+                        if (matched.isEmpty() == true)
+                        {
+                            continue;
+                        }
+                        totalMatches = totalMatches + matched.size();
+                        String headerText = cat.title;
+                        if (sub.title != null && sub.title.length() > 0)
+                        {
+                            headerText = cat.title + " › " + sub.title;
+                        }
+                        resultsContainer.addView(createSubCategoryHeader(ctx, headerText, templateHeader));
+                        for (int mi = 0; mi < matched.size(); mi = mi + 1)
+                        {
+                            SettingsRegistry.FeatureItem f = matched.get(mi);
+                            boolean showDivider = false;
+                            if (mi + 1 < matched.size())
+                            {
+                                SettingsRegistry.FeatureItem next = matched.get(mi + 1);
+                                if (next.type != SettingsRegistry.TYPE_BUTTON && next.type != SettingsRegistry.TYPE_TEXT)
+                                {
+                                    showDivider = true;
+                                }
+                            }
+                            renderFeatureItem(ctx, resultsContainer, f, titleColor, showDivider, mi > 0);
+                        }
+                        resultsContainer.addView(createSeparator(ctx));
+                    }
+                }
+                if (totalMatches == 0)
+                {
+                    TextView empty = new TextView(ctx);
+                    empty.setText(ZaloStrings.tr(ctx, "searchPatchesEmpty"));
+                    empty.setTextColor(emptyColor);
+                    empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                    empty.setGravity(Gravity.CENTER);
+                    empty.setPadding(0, dp(ctx, 36), 0, dp(ctx, 36));
+                    resultsContainer.addView(empty);
+                }
+            }
+        };
+
+        input.addTextChangedListener(new android.text.TextWatcher()
+        {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after)
+            {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count)
+            {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s)
+            {
+                populate.run();
+            }
+        });
+
+        populate.run();
+        for (int i = 0; i < 4; i = i + 1)
+        {
+            root.addView(createSeparator(ctx));
         }
     }
 

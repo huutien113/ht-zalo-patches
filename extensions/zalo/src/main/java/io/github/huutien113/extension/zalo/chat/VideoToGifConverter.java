@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class VideoToGifConverter
 {
     private static final String LOG_TAG = "HTZaloVideoSticker";
-    private static final int MAX_FILE_BYTES = 15000000;
+    private static final int MAX_FILE_BYTES = 20000000;
     private static final int MAX_DURATION_MS = 10000;
     private static final int MAX_SOURCE_HEIGHT = 720;
     private static final int MAX_FRAMES = 150;
@@ -193,7 +193,7 @@ public final class VideoToGifConverter
         {
             return null;
         }
-        int[] maxSizes = new int[] { 480, 360, 280 };
+        int[] maxSizes = new int[] { 360, 280, 220 };
         int[] fpsList = new int[] { 15, 12, 10 };
 
         for (int attempt = 0; attempt < maxSizes.length; attempt = attempt + 1)

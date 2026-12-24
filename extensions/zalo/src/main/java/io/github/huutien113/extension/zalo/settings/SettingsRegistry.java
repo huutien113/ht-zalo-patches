@@ -907,10 +907,10 @@ public final class SettingsRegistry
         {
             chatSubs.add(new SubCategory(ZaloStrings.tr(context, "effectsAndContentSubCategoryTitle"), effectsItems));
         }
+        ArrayList<FeatureItem> mediaQualityItems = new ArrayList<FeatureItem>();
         if (isPatchEnabled("default_original_quality") == true)
         {
-            ArrayList<FeatureItem> qualityItems = new ArrayList<FeatureItem>();
-            qualityItems.add(
+            mediaQualityItems.add(
                 new FeatureItem(
                     TYPE_SWITCH,
                     ZaloConfig.KEY_DEFAULT_ORIGINAL_QUALITY,
@@ -921,7 +921,7 @@ public final class SettingsRegistry
                     null
                 )
             );
-            qualityItems.add(
+            mediaQualityItems.add(
                 new FeatureItem(
                     TYPE_SWITCH,
                     ZaloConfig.KEY_DEFAULT_ORIGINAL_QUALITY_PASTED,
@@ -932,7 +932,7 @@ public final class SettingsRegistry
                     null
                 )
             );
-            qualityItems.add(
+            mediaQualityItems.add(
                 new FeatureItem(
                     TYPE_SWITCH,
                     ZaloConfig.KEY_DEFAULT_ORIGINAL_QUALITY_SHARE,
@@ -943,7 +943,7 @@ public final class SettingsRegistry
                     null
                 )
             );
-            qualityItems.add(
+            mediaQualityItems.add(
                 new FeatureItem(
                     TYPE_SWITCH,
                     ZaloConfig.KEY_DEFAULT_ORIGINAL_QUALITY_CAMERA,
@@ -954,7 +954,38 @@ public final class SettingsRegistry
                     null
                 )
             );
-            chatSubs.add(new SubCategory(ZaloStrings.tr(context, "mediaQualitySubCategoryTitle"), qualityItems));
+        }
+        if (isPatchEnabled("strip_exif_lossless") == true)
+        {
+            mediaQualityItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_STRIP_EXIF_LOSSLESS,
+                    ZaloStrings.tr(context, "stripExifTitle"),
+                    ZaloStrings.tr(context, "stripExifDesc"),
+                    true,
+                    false,
+                    null
+                )
+            );
+        }
+        if (isPatchEnabled("max_video_quality") == true)
+        {
+            mediaQualityItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_MAX_VIDEO_QUALITY,
+                    ZaloStrings.tr(context, "maxVideoQualityTitle"),
+                    ZaloStrings.tr(context, "maxVideoQualityDesc"),
+                    true,
+                    false,
+                    null
+                )
+            );
+        }
+        if (mediaQualityItems.isEmpty() == false)
+        {
+            chatSubs.add(new SubCategory(ZaloStrings.tr(context, "mediaQualitySubCategoryTitle"), mediaQualityItems));
         }
         if (isPatchEnabled("improve_camera_capture") == true)
         {
@@ -982,77 +1013,6 @@ public final class SettingsRegistry
                 )
             );
             chatSubs.add(new SubCategory(ZaloStrings.tr(context, "cameraSubCategoryTitle"), cameraItems));
-        }
-        ArrayList<FeatureItem> mediaExtraItems = new ArrayList<FeatureItem>();
-        if (isPatchEnabled("strip_exif_lossless") == true)
-        {
-            mediaExtraItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_STRIP_EXIF_LOSSLESS,
-                    ZaloStrings.tr(context, "stripExifTitle"),
-                    ZaloStrings.tr(context, "stripExifDesc"),
-                    true,
-                    false,
-                    null
-                )
-            );
-        }
-        if (isPatchEnabled("max_video_quality") == true)
-        {
-            mediaExtraItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_MAX_VIDEO_QUALITY,
-                    ZaloStrings.tr(context, "maxVideoQualityTitle"),
-                    ZaloStrings.tr(context, "maxVideoQualityDesc"),
-                    true,
-                    false,
-                    null
-                )
-            );
-        }
-        if (mediaExtraItems.isEmpty() == false)
-        {
-            chatSubs.add(new SubCategory(ZaloStrings.tr(context, "mediaQualitySubCategoryTitle"), mediaExtraItems));
-        }
-        if (isPatchEnabled("download_media") == true)
-        {
-            ArrayList<FeatureItem> downloadItems = new ArrayList<FeatureItem>();
-            downloadItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_DOWNLOAD,
-                    ZaloStrings.tr(context, "enableDownloadMediaTitle"),
-                    ZaloStrings.tr(context, "enableDownloadMediaDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-            downloadItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_HLS_DOWNLOAD,
-                    ZaloStrings.tr(context, "enableHlsDownloadTitle"),
-                    ZaloStrings.tr(context, "enableHlsDownloadDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-            downloadItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_EXTENDED_MEDIA_SAVE,
-                    ZaloStrings.tr(context, "enableExtendedMediaSaveTitle"),
-                    ZaloStrings.tr(context, "enableExtendedMediaSaveDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
-            chatSubs.add(new SubCategory(ZaloStrings.tr(context, "mediaSavingSubCategoryTitle"), downloadItems));
         }
         if (isPatchEnabled("ttl_override") == true)
         {
@@ -1341,6 +1301,7 @@ public final class SettingsRegistry
             uiSubs.add(new SubCategory(ZaloStrings.tr(context, "chatListUiSubCategoryTitle"), chatListItems));
         }
 
+        ArrayList<FeatureItem> bottomRowItems = new ArrayList<FeatureItem>();
         if (isPatchEnabled("customize_bottom_tabs") == true)
         {
             BooleanProvider bottomRowEnabledProvider = new BooleanProvider()
@@ -1359,7 +1320,6 @@ public final class SettingsRegistry
                     SettingsBridge.refreshFeatureViews();
                 }
             };
-            ArrayList<FeatureItem> bottomRowItems = new ArrayList<FeatureItem>();
             bottomRowItems.add(
                 new FeatureItem(
                     TYPE_SWITCH,
@@ -1465,6 +1425,116 @@ public final class SettingsRegistry
                     null
                 )
             );
+        }
+        if (isPatchEnabled("liquid_glass_tabbar") == true)
+        {
+            BooleanProvider liquidGlassEnabledProvider = new BooleanProvider()
+            {
+                @Override
+                public boolean get()
+                {
+                    return ZaloConfig.getBoolean(ZaloConfig.KEY_ENABLE_LIQUID_GLASS_TABBAR, false);
+                }
+            };
+            OnBooleanChanged refreshLiquidGlass = new OnBooleanChanged()
+            {
+                @Override
+                public void onChanged(boolean value)
+                {
+                    SettingsBridge.refreshFeatureViews();
+                }
+            };
+            bottomRowItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_LIQUID_GLASS_TABBAR,
+                    ZaloStrings.tr(context, "liquidGlassTabBarTitle"),
+                    "",
+                    false,
+                    true,
+                    null,
+                    null,
+                    null,
+                    null,
+                    refreshLiquidGlass
+                )
+            );
+            bottomRowItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_LIQUID_GLASS_BUBBLE,
+                    ZaloStrings.tr(context, "liquidGlassBubbleTitle"),
+                    "",
+                    true,
+                    false,
+                    null,
+                    null,
+                    null,
+                    liquidGlassEnabledProvider,
+                    null
+                )
+            );
+            bottomRowItems.add(
+                new FeatureItem(
+                    TYPE_OPTION,
+                    "",
+                    ZaloStrings.tr(context, "liquidGlassThemeTitle"),
+                    "",
+                    false,
+                    false,
+                    new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            String[] labels = new String[]
+                            {
+                                ZaloStrings.tr(context, "liquidThemeDefault"),
+                                ZaloStrings.tr(context, "liquidThemePink"),
+                                ZaloStrings.tr(context, "liquidThemeCyan")
+                            };
+                            SettingsBridge.showSingleChoiceDialog(
+                                context,
+                                ZaloStrings.tr(context, "liquidGlassThemeTitle"),
+                                labels,
+                                ZaloConfig.getLiquidGlassTheme(),
+                                new SettingsBridge.IntCallback()
+                                {
+                                    @Override
+                                    public void onSelected(int value)
+                                    {
+                                        ZaloConfig.setLiquidGlassTheme(value);
+                                        SettingsBridge.refreshFeatureViews();
+                                    }
+                                }
+                            );
+                        }
+                    },
+                    null,
+                    new StringProvider()
+                    {
+                        @Override
+                        public String get()
+                        {
+                            int theme = ZaloConfig.getLiquidGlassTheme();
+                            if (theme == 1)
+                            {
+                                return ZaloStrings.tr(context, "liquidThemePink");
+                            }
+                            if (theme == 2)
+                            {
+                                return ZaloStrings.tr(context, "liquidThemeCyan");
+                            }
+                            return ZaloStrings.tr(context, "liquidThemeDefault");
+                        }
+                    },
+                    liquidGlassEnabledProvider,
+                    null
+                )
+            );
+        }
+        if (bottomRowItems.isEmpty() == false)
+        {
             uiSubs.add(new SubCategory(ZaloStrings.tr(context, "bottomRowSubCategoryTitle"), bottomRowItems));
         }
 
@@ -1542,120 +1612,10 @@ public final class SettingsRegistry
             uiSubs.add(new SubCategory(ZaloStrings.tr(context, "accentColorSubCategoryTitle"), themeItems));
         }
 
-        if (isPatchEnabled("liquid_glass_tabbar") == true)
-        {
-            BooleanProvider liquidGlassEnabledProvider = new BooleanProvider()
-            {
-                @Override
-                public boolean get()
-                {
-                    return ZaloConfig.getBoolean(ZaloConfig.KEY_ENABLE_LIQUID_GLASS_TABBAR, false);
-                }
-            };
-            OnBooleanChanged refreshLiquidGlass = new OnBooleanChanged()
-            {
-                @Override
-                public void onChanged(boolean value)
-                {
-                    SettingsBridge.refreshFeatureViews();
-                }
-            };
-            ArrayList<FeatureItem> glassItems = new ArrayList<FeatureItem>();
-            glassItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_LIQUID_GLASS_TABBAR,
-                    ZaloStrings.tr(context, "liquidGlassTabBarTitle"),
-                    "",
-                    false,
-                    true,
-                    null,
-                    null,
-                    null,
-                    null,
-                    refreshLiquidGlass
-                )
-            );
-            glassItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_LIQUID_GLASS_BUBBLE,
-                    ZaloStrings.tr(context, "liquidGlassBubbleTitle"),
-                    "",
-                    true,
-                    false,
-                    null,
-                    null,
-                    null,
-                    liquidGlassEnabledProvider,
-                    null
-                )
-            );
-            glassItems.add(
-                new FeatureItem(
-                    TYPE_OPTION,
-                    "",
-                    ZaloStrings.tr(context, "liquidGlassThemeTitle"),
-                    "",
-                    false,
-                    false,
-                    new Runnable()
-                    {
-                        @Override
-                        public void run()
-                        {
-                            String[] labels = new String[]
-                            {
-                                ZaloStrings.tr(context, "liquidThemeDefault"),
-                                ZaloStrings.tr(context, "liquidThemePink"),
-                                ZaloStrings.tr(context, "liquidThemeCyan")
-                            };
-                            SettingsBridge.showSingleChoiceDialog(
-                                context,
-                                ZaloStrings.tr(context, "liquidGlassThemeTitle"),
-                                labels,
-                                ZaloConfig.getLiquidGlassTheme(),
-                                new SettingsBridge.IntCallback()
-                                {
-                                    @Override
-                                    public void onSelected(int value)
-                                    {
-                                        ZaloConfig.setLiquidGlassTheme(value);
-                                        SettingsBridge.refreshFeatureViews();
-                                    }
-                                }
-                            );
-                        }
-                    },
-                    null,
-                    new StringProvider()
-                    {
-                        @Override
-                        public String get()
-                        {
-                            int theme = ZaloConfig.getLiquidGlassTheme();
-                            if (theme == 1)
-                            {
-                                return ZaloStrings.tr(context, "liquidThemePink");
-                            }
-                            if (theme == 2)
-                            {
-                                return ZaloStrings.tr(context, "liquidThemeCyan");
-                            }
-                            return ZaloStrings.tr(context, "liquidThemeDefault");
-                        }
-                    },
-                    liquidGlassEnabledProvider,
-                    null
-                )
-            );
-            uiSubs.add(new SubCategory(ZaloStrings.tr(context, "liquidGlassSubCategoryTitle"), glassItems));
-        }
-
+        ArrayList<FeatureItem> feedTabItems = new ArrayList<FeatureItem>();
         if (isPatchEnabled("hide_feed_zalo_video") == true)
         {
-            ArrayList<FeatureItem> feedItems = new ArrayList<FeatureItem>();
-            feedItems.add(
+            feedTabItems.add(
                 new FeatureItem(
                     TYPE_SWITCH,
                     ZaloConfig.KEY_HIDE_FEED_ZALO_VIDEO,
@@ -1666,7 +1626,60 @@ public final class SettingsRegistry
                     null
                 )
             );
-            uiSubs.add(new SubCategory(ZaloStrings.tr(context, "hideFeedZaloVideoTitle"), feedItems));
+        }
+        if (isPatchEnabled("download_media") == true)
+        {
+            feedTabItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_DOWNLOAD,
+                    ZaloStrings.tr(context, "enableDownloadMediaTitle"),
+                    ZaloStrings.tr(context, "enableDownloadMediaDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+            feedTabItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_HLS_DOWNLOAD,
+                    ZaloStrings.tr(context, "enableHlsDownloadTitle"),
+                    ZaloStrings.tr(context, "enableHlsDownloadDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+            feedTabItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_EXTENDED_MEDIA_SAVE,
+                    ZaloStrings.tr(context, "enableExtendedMediaSaveTitle"),
+                    ZaloStrings.tr(context, "enableExtendedMediaSaveDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+        }
+        if (isPatchEnabled("notification_enhancements") == true)
+        {
+            feedTabItems.add(
+                new FeatureItem(
+                    TYPE_SWITCH,
+                    ZaloConfig.KEY_ENABLE_PROMO_NOTIFICATION_FILTER,
+                    ZaloStrings.tr(context, "promoNotificationFilterTitle"),
+                    ZaloStrings.tr(context, "promoNotificationFilterDesc"),
+                    false,
+                    false,
+                    null
+                )
+            );
+        }
+        if (feedTabItems.isEmpty() == false)
+        {
+            uiSubs.add(new SubCategory(ZaloStrings.tr(context, "feedTabSubCategoryTitle"), feedTabItems));
         }
 
 
@@ -1996,17 +2009,6 @@ public final class SettingsRegistry
         }
         if (isPatchEnabled("notification_enhancements") == true)
         {
-            notiItems.add(
-                new FeatureItem(
-                    TYPE_SWITCH,
-                    ZaloConfig.KEY_ENABLE_PROMO_NOTIFICATION_FILTER,
-                    ZaloStrings.tr(context, "promoNotificationFilterTitle"),
-                    ZaloStrings.tr(context, "promoNotificationFilterDesc"),
-                    false,
-                    false,
-                    null
-                )
-            );
             notiItems.add(
                 new FeatureItem(
                     TYPE_SWITCH,

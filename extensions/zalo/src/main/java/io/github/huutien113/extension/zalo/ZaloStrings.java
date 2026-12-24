@@ -45,7 +45,7 @@ public final class ZaloStrings
         TRANS.put("nightOwlStatusDisabled", new String[] { "Status: Off", "Trạng thái: Đang tắt" });
         TRANS.put("nightOwlStatusActive", new String[] { "Status: Active now (%s - %s)", "Trạng thái: Đang ẩn mình (%s - %s)" });
         TRANS.put("nightOwlStatusWaiting", new String[] { "Status: Waiting (%s - %s)", "Trạng thái: Đang chờ tới giờ (%s - %s)" });
-        TRANS.put("nightOwlNoteLabel", new String[] { "When the time window ends, the modes below stop taking effect (their switches remain on), while the outer Privacy switches still apply if enabled.", "Khi hết khung giờ, các chế độ bên dưới tự ngừng hiệu lực (công tắc vẫn bật), các công tắc ngoài Quyền riêng tư vẫn chạy nếu đang bật." });
+        TRANS.put("nightOwlNoteLabel", new String[] { "When the time window ends, the modes below stop taking effect, while the outer Privacy switches still apply if enabled.", "Khi hết khung giờ, các chế độ bên dưới tự ngừng hiệu lực, các công tắc ngoài Quyền riêng tư vẫn chạy nếu đang bật." });
         TRANS.put("nightOwlSearchBarPrompt", new String[] { "Night Owl mode", "Chế độ cú đêm" });
 
         TRANS.put("msgAndConverCategoryTitle", new String[] { "Messages & Conversations", "Tin nhắn & Trò chuyện" });
@@ -92,6 +92,10 @@ public final class ZaloStrings
         TRANS.put("muteIconTitle", new String[] { "Hide muted bell icon", "Ẩn biểu tượng tắt thông báo" });
         TRANS.put("stripEmojiTitle", new String[] { "Strip emoji from chat previews", "Bỏ emoji khỏi dòng xem trước tin nhắn" });
         TRANS.put("bottomRowSubCategoryTitle", new String[] { "Bottom row", "Thanh dưới" });
+        TRANS.put("feedTabSubCategoryTitle", new String[] { "Feed Tab", "Tab Nhật ký" });
+        TRANS.put("searchPatchesTitle", new String[] { "Search HT Zalo Patches", "Tìm cài đặt HT Zalo Patches" });
+        TRANS.put("searchPatchesHint", new String[] { "Type keyword to search...", "Nhập từ khóa để tìm..." });
+        TRANS.put("searchPatchesEmpty", new String[] { "No matching settings", "Không tìm thấy cài đặt phù hợp" });
         TRANS.put("customizeBottomRowTitle", new String[] { "Enable bottom row customization", "Kích hoạt tuỳ chỉnh thanh dưới" });
         TRANS.put("customizeBottomRowDesc", new String[] { "Enable the tab visibility toggles below", "Bật để sử dụng các tùy chỉnh ẩn/hiện tab bên dưới" });
         TRANS.put("hideDiscoveryTabTitle", new String[] { "Hide Discovery tab", "Ẩn tab Khám Phá" });
@@ -343,7 +347,7 @@ public final class ZaloStrings
         TRANS.put("restartAppBtnTitle", new String[] { "Restart app", "Khởi động lại ứng dụng" });
         TRANS.put("restartRequiredBanner", new String[] { "Restart Zalo to apply recent changes.", "Cần khởi động lại Zalo để áp dụng các thay đổi vừa bật/tắt." });
         TRANS.put("restartNowShort", new String[] { "Restart", "Khởi động lại" });
-        TRANS.put("versionFooter", new String[] { "HT Zalo Patches v1.4.5 (Pure Morphe)", "HT Zalo Patches v1.4.5 (Morphe thuần)" });
+        TRANS.put("versionFooter", new String[] { "HT Zalo Patches v1.4.5", "HT Zalo Patches v1.4.5" });
     }
 
     private ZaloStrings()
