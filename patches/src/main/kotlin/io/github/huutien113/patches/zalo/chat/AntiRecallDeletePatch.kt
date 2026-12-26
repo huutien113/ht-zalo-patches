@@ -81,7 +81,7 @@ val antiRecallDeletePatch = bytecodePatch(
             "gallery_save_video_detail",
             "video_download",
             "recommened.link",
-            "senderName",
+            "ChatContent{msgID=",
             "globalMsgId",
             "reference",
         )

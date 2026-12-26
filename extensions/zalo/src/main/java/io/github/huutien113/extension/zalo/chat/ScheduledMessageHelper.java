@@ -2597,7 +2597,7 @@ public final class ScheduledMessageHelper
         }
         try
         {
-            Class<?> senderCls = Class.forName("h8o");
+            Class<?> senderCls = Class.forName("bno");
             Method pMethod = senderCls.getMethod("P", String.class, String.class);
             pMethod.invoke(null, targetUid, text);
             Log.i(LOG_TAG, "Dispatched scheduled text via h8o.P to uid=" + targetUid);
@@ -2623,8 +2623,8 @@ public final class ScheduledMessageHelper
             {
                 return "image_missing";
             }
-            Class<?> senderCls = Class.forName("h8o");
-            Class<?> p7oCls = Class.forName("p7o");
+            Class<?> senderCls = Class.forName("bno");
+            Class<?> p7oCls = Class.forName("lmo");
             Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
             Method[] methods = senderCls.getMethods();
             for (int i = 0; i < methods.length; i = i + 1)
@@ -2802,7 +2802,7 @@ public final class ScheduledMessageHelper
             {
                 safeCaption = caption;
             }
-            Class<?> hrsCls = Class.forName("hrs");
+            Class<?> hrsCls = Class.forName("n7t");
             Object hrsObj = hrsCls.getDeclaredConstructor().newInstance();
             setFieldValue(hrsObj, "a", videoPath);
             if (thumbPath.length() > 0)
@@ -2822,8 +2822,8 @@ public final class ScheduledMessageHelper
             setFieldValue(hrsObj, "B", Boolean.FALSE);
             setFieldValue(hrsObj, "C", Boolean.FALSE);
 
-            Class<?> senderCls = Class.forName("h8o");
-            Class<?> p7oCls = Class.forName("p7o");
+            Class<?> senderCls = Class.forName("bno");
+            Class<?> p7oCls = Class.forName("lmo");
             Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
             Method[] methods = senderCls.getMethods();
             for (int i = 0; i < methods.length; i = i + 1)
@@ -2874,8 +2874,8 @@ public final class ScheduledMessageHelper
             {
                 safeName = file.getName();
             }
-            Class<?> senderCls = Class.forName("h8o");
-            Class<?> p7oCls = Class.forName("p7o");
+            Class<?> senderCls = Class.forName("bno");
+            Class<?> p7oCls = Class.forName("lmo");
             Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
             Method[] methods = senderCls.getMethods();
             for (int i = 0; i < methods.length; i = i + 1)
@@ -2945,7 +2945,7 @@ public final class ScheduledMessageHelper
         }
         try
         {
-            if ("uln".equals(item.getClass().getName()) == true)
+            if ("k0o".equals(item.getClass().getName()) == true)
             {
                 Field msgField = item.getClass().getField("b");
                 Object h04 = msgField.get(item);
@@ -3109,7 +3109,7 @@ public final class ScheduledMessageHelper
                             {
                                 return;
                             }
-                            Class<?> n8gCls = Class.forName("n8g");
+                            Class<?> n8gCls = Class.forName("mjg");
                             Method cloudDelMethod = n8gCls.getMethod("i", String.class, List.class);
                             cloudDelMethod.invoke(null, MY_DOCUMENTS_UID, msgIds);
                             Log.i(LOG_TAG, "Deleted temp messages from My Documents via n8g.i count=" + msgIds.size());
@@ -3139,7 +3139,7 @@ public final class ScheduledMessageHelper
         {
             Field f1Field = h04.getClass().getField("F1");
             Object rf4 = f1Field.get(h04);
-            Class<?> qg4Cls = Class.forName("qg4");
+            Class<?> qg4Cls = Class.forName("uo4");
             if (rf4 == null || qg4Cls.isInstance(rf4) == false)
             {
                 return null;
@@ -3148,9 +3148,9 @@ public final class ScheduledMessageHelper
             {
                 return null;
             }
-            Class<?> senderCls = Class.forName("h8o");
-            Class<?> h04Cls = Class.forName("h04");
-            Class<?> p7oCls = Class.forName("p7o");
+            Class<?> senderCls = Class.forName("bno");
+            Class<?> h04Cls = Class.forName("j84");
+            Class<?> p7oCls = Class.forName("lmo");
             Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
             Method[] methods = senderCls.getMethods();
             for (int i = 0; i < methods.length; i = i + 1)
@@ -3199,8 +3199,8 @@ public final class ScheduledMessageHelper
         {
             Field f1Field = h04.getClass().getField("F1");
             Object rf4 = f1Field.get(h04);
-            Class<?> ph4Cls = Class.forName("ph4");
-            Class<?> rf4Cls = Class.forName("rf4");
+            Class<?> ph4Cls = Class.forName("tp4");
+            Class<?> rf4Cls = Class.forName("vn4");
             if (rf4 == null || ph4Cls.isInstance(rf4) == false)
             {
                 return null;
@@ -3209,8 +3209,8 @@ public final class ScheduledMessageHelper
             {
                 return null;
             }
-            Class<?> senderCls = Class.forName("h8o");
-            Class<?> p7oCls = Class.forName("p7o");
+            Class<?> senderCls = Class.forName("bno");
+            Class<?> p7oCls = Class.forName("lmo");
             Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
             Method[] methods = senderCls.getMethods();
             for (int i = 0; i < methods.length; i = i + 1)
@@ -3261,7 +3261,7 @@ public final class ScheduledMessageHelper
         {
             Field f1Field = h04.getClass().getField("F1");
             Object rf4 = f1Field.get(h04);
-            Class<?> zf4Cls = Class.forName("zf4");
+            Class<?> zf4Cls = Class.forName("do4");
             if (rf4 == null || zf4Cls.isInstance(rf4) == false)
             {
                 return null;
@@ -3270,9 +3270,9 @@ public final class ScheduledMessageHelper
             {
                 return null;
             }
-            Class<?> senderCls = Class.forName("h8o");
-            Class<?> h04Cls = Class.forName("h04");
-            Class<?> p7oCls = Class.forName("p7o");
+            Class<?> senderCls = Class.forName("bno");
+            Class<?> h04Cls = Class.forName("j84");
+            Class<?> p7oCls = Class.forName("lmo");
             Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
             Method[] methods = senderCls.getMethods();
             for (int i = 0; i < methods.length; i = i + 1)

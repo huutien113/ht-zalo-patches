@@ -25,7 +25,7 @@ import io.github.huutien113.patches.zalo.shared.registerDynamicSettingPatch
 
 private const val GROUP_CALL_RECORDER = "Lio/github/huutien113/extension/zalo/media/GroupCallRecorder;"
 private const val GROUP_CALLBACK_BASE = "Lcom/vng/zing/vn/zrtc/GroupCallback;"
-private const val GROUP_FLAG = "Lf9t;->B:Z"
+private const val GROUP_FLAG = "Lkpt;->B:Z"
 private const val VOICE_ENGINE = "Lorg/webrtc/voiceengine"
 private const val AUDIO_MANAGER = "$VOICE_ENGINE/WebRtcAudioManager;"
 private const val AUDIO_UTILS = "$VOICE_ENGINE/WebRtcAudioUtils;"

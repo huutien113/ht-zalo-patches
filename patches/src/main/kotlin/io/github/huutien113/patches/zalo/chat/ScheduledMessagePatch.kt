@@ -205,7 +205,7 @@ val scheduledMessagePatch = bytecodePatch(
             }
         }
 
-        val h8oDef = classDefByOrNull("Lh8o;")
+        val h8oDef = classDefByOrNull("Lbno;")
         if (h8oDef != null) {
             val mutH8o = mutableClassDefBy(h8oDef)
             for (m in mutH8o.methods) {
@@ -234,7 +234,7 @@ val scheduledMessagePatch = bytecodePatch(
             }
         }
 
-        val wlnDef = classDefByOrNull("Lwln;")
+        val wlnDef = classDefByOrNull("Lm0o;")
         if (wlnDef != null) {
             val mutWln = mutableClassDefBy(wlnDef)
             for (m in mutWln.methods) {

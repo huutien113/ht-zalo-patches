@@ -33,7 +33,7 @@ val muteMentionAllPatch = bytecodePatch(
         classDefForEach { classDef ->
             for (m in classDef.methods) {
                 if (m.returnType == "Z" &&
-                    m.parameterTypes.size == 2 &&
+                    m.parameterTypes.size >= 2 &&
                     methodHasAllStrings(m, listOf("canEnterNotificationFlow skip by empty uid: ")) == true
                 ) {
                     targets.add(classDef to m)

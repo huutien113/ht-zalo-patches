@@ -116,7 +116,7 @@ private fun methodInvokesH0String(method: Method): Boolean {
         }
         val ref = insn.reference
         if ((ref is MethodReference) == true &&
-            ref.name == "H0" &&
+            (ref.name == "H0" || ref.name == "G0") &&
             ref.returnType == "V" &&
             ref.parameterTypes.size == 1 &&
             ref.parameterTypes[0].toString() == "Ljava/lang/String;"
@@ -584,7 +584,7 @@ val viewOnlineStatusPrivatelyPatch = bytecodePatch(
             }
             val call = insn.reference
             if ((call is MethodReference) == true &&
-                call.name == "H0" &&
+                (call.name == "H0" || call.name == "G0") &&
                 call.returnType == "V" &&
                 call.parameterTypes.size == 1 &&
                 call.parameterTypes[0].toString() == "Ljava/lang/String;"

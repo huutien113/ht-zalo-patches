@@ -2,20 +2,30 @@ package io.github.huutien113.extension.zalo.settings;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
+import android.provider.MediaStore;
 import android.text.InputType;
 import android.util.Log;
 import android.util.TypedValue;
@@ -25,11 +35,17 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.RelativeLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
@@ -85,6 +101,12 @@ public final class SettingsBridge
     private static final String LOG_TAG = "HTZaloPatches";
     private static final String TAB_ME_TRACKING_MARKER = "zalo_morphe_settings";
     private static final String HEADER_RESTART_TAG = "zalo_morphe_restart_header_btn";
+    private static final String OPTIONS_CATEGORY_ID = "options";
+    private static final String DONATE_ACCOUNT_NUMBER = "16249999999999";
+    private static final String BANNER_MSG_TAG = "ht_banner_msg";
+    private static final String BANNER_BTN_TAG = "ht_banner_btn";
+    private static final String BANNER_TAG = "ht_restart_pause_banner";
+    private static final String TAB_MAIN_VIEW_CLASS = "com.zing.zalo.ui.maintab.widget.CustomMainTab$TabMainView";
     private static final String SETTING_V2_CLASS = "com.zing.zalo.ui.settings.SettingV2View";
     private static final String SETTING_PRIVATE_V2_CLASS = "com.zing.zalo.ui.settings.SettingPrivateV2View";
     private static final String TAB_ME_CLASS = "com.zing.zalo.ui.maintab.me.TabMeView";
@@ -95,6 +117,7 @@ public final class SettingsBridge
     private static final ArrayList<HostViewBinding> HOST_VIEW_STACK = new ArrayList<HostViewBinding>();
     private static final ArrayList<FeatureViewBinding> BOUND_FEATURE_VIEWS = new ArrayList<FeatureViewBinding>();
     private static final ArrayList<WeakReference<View>> RESTART_VIEWS = new ArrayList<WeakReference<View>>();
+    private static final ThreadLocal<Object> MAIN_TAB_VIEW_ENTER = new ThreadLocal<Object>();
 
     private static volatile boolean sIsOpening = false;
     private static volatile boolean sIsOpenSettingMenu = false;
@@ -865,6 +888,11 @@ public final class SettingsBridge
                 }
                 root.addView(createSeparator(ctx));
             }
+            if (OPTIONS_CATEGORY_ID.equals(category.id) == true)
+            {
+                root.addView(createDonateQrSection(ctx, titleColor));
+                root.addView(createSeparator(ctx));
+            }
             for (int i = 0; i < 4; i = i + 1)
             {
                 root.addView(createSeparator(ctx));
@@ -943,7 +971,7 @@ public final class SettingsBridge
             ListItemHelper.setDividerVisible(row, showDivider);
             if (f.type == SettingsRegistry.TYPE_SWITCH)
             {
-                boolean current = ZaloConfig.getBoolean(ctx, f.key, f.defaultBool);
+                boolean current = ZaloConfig.getBooleanRaw(ctx, f.key, f.defaultBool);
                 ListItemHelper.setSwitch(row, current);
                 ListItemHelper.setCheckedChangeListener(row, new ListItemHelper.BooleanCallback()
                 {
@@ -1550,10 +1578,10 @@ public final class SettingsBridge
             @Override
             public void run()
             {
-                int visibility = View.GONE;
+                int headerVisibility = View.GONE;
                 if (ZaloConfig.isRestartRequired() == true)
                 {
-                    visibility = View.VISIBLE;
+                    headerVisibility = View.VISIBLE;
                 }
                 for (int i = RESTART_VIEWS.size() - 1; i >= 0; i = i - 1)
                 {
@@ -1563,10 +1591,90 @@ public final class SettingsBridge
                         RESTART_VIEWS.remove(i);
                         continue;
                     }
-                    v.setVisibility(visibility);
+                    if (BANNER_TAG.equals(v.getTag()) == true)
+                    {
+                        updateBannerView(v);
+                    }
+                    else
+                    {
+                        v.setVisibility(headerVisibility);
+                    }
                 }
             }
         });
+    }
+
+    private static void updateBannerView(View banner)
+    {
+        if (banner == null)
+        {
+            return;
+        }
+        final Context context = banner.getContext();
+        TextView msg = (TextView) banner.findViewWithTag(BANNER_MSG_TAG);
+        TextView btn = (TextView) banner.findViewWithTag(BANNER_BTN_TAG);
+        if (msg == null || btn == null)
+        {
+            return;
+        }
+        if (ZaloConfig.isRestartRequired() == true)
+        {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xFFFFF3E0);
+            bg.setCornerRadius(dp(context, 10));
+            bg.setStroke(dp(context, 1), 0xFFFF9800);
+            banner.setBackground(bg);
+
+            msg.setText(ZaloStrings.tr(context, "restartRequiredBanner"));
+            msg.setTextColor(0xFFBF360C);
+
+            btn.setText(ZaloStrings.tr(context, "restartNowShort"));
+            GradientDrawable btnBg = new GradientDrawable();
+            btnBg.setColor(0xFFE65100);
+            btnBg.setCornerRadius(dp(context, 8));
+            btn.setBackground(btnBg);
+            btn.setOnClickListener(new View.OnClickListener()
+            {
+                @Override
+                public void onClick(View v)
+                {
+                    restartApp(context);
+                }
+            });
+            banner.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (ZaloConfig.isPaused(context) == true)
+        {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xFFFFF8E1);
+            bg.setCornerRadius(dp(context, 10));
+            bg.setStroke(dp(context, 1), 0xFFFFA000);
+            banner.setBackground(bg);
+
+            msg.setText(ZaloStrings.tr(context, "pausedBannerMsg"));
+            msg.setTextColor(0xFFE65100);
+
+            btn.setText(ZaloStrings.tr(context, "resumePatchesBtn"));
+            GradientDrawable btnBg = new GradientDrawable();
+            btnBg.setColor(0xFF0068FF);
+            btnBg.setCornerRadius(dp(context, 8));
+            btn.setBackground(btnBg);
+            btn.setOnClickListener(new View.OnClickListener()
+            {
+                @Override
+                public void onClick(View v)
+                {
+                    ZaloConfig.setBoolean(context, ZaloConfig.KEY_PAUSE_ALL_PATCHES, false);
+                    ZaloConfig.markRestartRequired();
+                    refreshRestartUi();
+                    refreshFeatureViews();
+                }
+            });
+            banner.setVisibility(View.VISIBLE);
+            return;
+        }
+        banner.setVisibility(View.GONE);
     }
 
     public static void restartApp(Context context)
@@ -1595,6 +1703,7 @@ public final class SettingsBridge
     private static View createRestartBanner(final Context context)
     {
         LinearLayout banner = new LinearLayout(context);
+        banner.setTag(BANNER_TAG);
         banner.setOrientation(LinearLayout.HORIZONTAL);
         banner.setGravity(Gravity.CENTER_VERTICAL);
         int pad12 = dp(context, 12);
@@ -1608,15 +1717,8 @@ public final class SettingsBridge
         lp.setMargins(pad12, dp(context, 8), pad12, dp(context, 8));
         banner.setLayoutParams(lp);
 
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFFFFF3E0);
-        bg.setCornerRadius(dp(context, 10));
-        bg.setStroke(dp(context, 1), 0xFFFF9800);
-        banner.setBackground(bg);
-
         TextView msg = new TextView(context);
-        msg.setText(ZaloStrings.tr(context, "restartRequiredBanner"));
-        msg.setTextColor(0xFFBF360C);
+        msg.setTag(BANNER_MSG_TAG);
         msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         msg.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
@@ -1625,35 +1727,412 @@ public final class SettingsBridge
         banner.addView(msg);
 
         TextView btn = new TextView(context);
-        btn.setText(ZaloStrings.tr(context, "restartNowShort"));
+        btn.setTag(BANNER_BTN_TAG);
         btn.setTextColor(Color.WHITE);
         btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         btn.setTypeface(Typeface.DEFAULT_BOLD);
         btn.setPadding(dp(context, 10), dp(context, 6), dp(context, 10), dp(context, 6));
-        GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setColor(0xFFE65100);
-        btnBg.setCornerRadius(dp(context, 8));
-        btn.setBackground(btnBg);
-        btn.setOnClickListener(new View.OnClickListener()
+        banner.addView(btn);
+
+        updateBannerView(banner);
+        RESTART_VIEWS.add(new WeakReference<View>(banner));
+        return banner;
+    }
+
+    private static View createDonateQrSection(final Context context, ColorStateList titleColor)
+    {
+        LinearLayout container = new LinearLayout(context);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad16 = dp(context, 16);
+        container.setPadding(pad16, dp(context, 12), pad16, dp(context, 16));
+
+        TextView title = new TextView(context);
+        title.setText(ZaloStrings.tr(context, "donateTitle"));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(Gravity.CENTER);
+        if (titleColor != null)
+        {
+            title.setTextColor(titleColor);
+        }
+        else
+        {
+            title.setTextColor(0xFF081C36);
+        }
+        container.addView(title);
+
+        TextView accountLabel = new TextView(context);
+        accountLabel.setText(ZaloStrings.tr(context, "donateAccountLabel"));
+        accountLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        accountLabel.setGravity(Gravity.CENTER);
+        accountLabel.setTextColor(0xFF808080);
+        LinearLayout.LayoutParams accLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        accLp.setMargins(0, dp(context, 4), 0, dp(context, 12));
+        accountLabel.setLayoutParams(accLp);
+        container.addView(accountLabel);
+
+        LinearLayout qrCard = new LinearLayout(context);
+        qrCard.setOrientation(LinearLayout.VERTICAL);
+        qrCard.setGravity(Gravity.CENTER);
+        int cardPad = dp(context, 12);
+        qrCard.setPadding(cardPad, cardPad, cardPad, cardPad);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(Color.WHITE);
+        cardBg.setCornerRadius(dp(context, 16));
+        cardBg.setStroke(dp(context, 1), 0xFFE5E7EB);
+        qrCard.setBackground(cardBg);
+
+        ImageView qrImage = new ImageView(context);
+        qrImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        qrImage.setAdjustViewBounds(true);
+        try
+        {
+            byte[] bytes = DonateQrData.getBytes();
+            if (bytes != null && bytes.length > 0)
+            {
+                Bitmap bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bmp != null)
+                {
+                    qrImage.setImageBitmap(bmp);
+                }
+            }
+        }
+        catch (Throwable t)
+        {
+            Log.e(LOG_TAG, "decode donate qr failed", t);
+        }
+        int qrSize = dp(context, 240);
+        LinearLayout.LayoutParams qrLp = new LinearLayout.LayoutParams(qrSize, qrSize);
+        qrImage.setLayoutParams(qrLp);
+        qrCard.addView(qrImage);
+        container.addView(qrCard);
+
+        LinearLayout btnRow = new LinearLayout(context);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        rowLp.setMargins(0, dp(context, 14), 0, 0);
+        btnRow.setLayoutParams(rowLp);
+
+        TextView saveBtn = createDonateActionButton(context, ZaloStrings.tr(context, "saveQrBtn"), 0xFF0068FF, Color.WHITE);
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
+        saveLp.setMargins(0, 0, dp(context, 6), 0);
+        saveBtn.setLayoutParams(saveLp);
+        saveBtn.setOnClickListener(new View.OnClickListener()
         {
             @Override
             public void onClick(View v)
             {
-                restartApp(context);
+                saveDonateQrToGallery(context);
             }
         });
-        banner.addView(btn);
+        btnRow.addView(saveBtn);
 
-        if (ZaloConfig.isRestartRequired() == true)
+        TextView copyBtn = createDonateActionButton(context, ZaloStrings.tr(context, "copyAccountBtn"), 0xFFEAF2FF, 0xFF0068FF);
+        LinearLayout.LayoutParams copyLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
+        copyLp.setMargins(dp(context, 6), 0, 0, 0);
+        copyBtn.setLayoutParams(copyLp);
+        copyBtn.setOnClickListener(new View.OnClickListener()
         {
-            banner.setVisibility(View.VISIBLE);
+            @Override
+            public void onClick(View v)
+            {
+                copyDonateAccount(context);
+            }
+        });
+        btnRow.addView(copyBtn);
+
+        container.addView(btnRow);
+        return container;
+    }
+
+    private static TextView createDonateActionButton(Context context, String text, int bgColor, int textColor)
+    {
+        TextView btn = new TextView(context);
+        btn.setText(text);
+        btn.setTextColor(textColor);
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setGravity(Gravity.CENTER);
+        btn.setPadding(dp(context, 12), dp(context, 11), dp(context, 12), dp(context, 11));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(bgColor);
+        bg.setCornerRadius(dp(context, 10));
+        btn.setBackground(bg);
+        btn.setClickable(true);
+        btn.setFocusable(true);
+        return btn;
+    }
+
+    private static void saveDonateQrToGallery(Context context)
+    {
+        OutputStream out = null;
+        try
+        {
+            byte[] bytes = DonateQrData.getBytes();
+            if (bytes == null || bytes.length == 0)
+            {
+                Toast.makeText(context, ZaloStrings.tr(context, "qrSaveFailedToast"), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String fileName = "HTZaloPatches_QR_" + DONATE_ACCOUNT_NUMBER + ".jpg";
+            if (Build.VERSION.SDK_INT >= 29)
+            {
+                ContentResolver resolver = context.getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/HTZaloPatches");
+                Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null)
+                {
+                    Toast.makeText(context, ZaloStrings.tr(context, "qrSaveFailedToast"), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                out = resolver.openOutputStream(uri);
+                if (out == null)
+                {
+                    Toast.makeText(context, ZaloStrings.tr(context, "qrSaveFailedToast"), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                out.write(bytes);
+                out.flush();
+            }
+            else
+            {
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "HTZaloPatches");
+                if (dir.exists() == false)
+                {
+                    dir.mkdirs();
+                }
+                File outFile = new File(dir, fileName);
+                out = new FileOutputStream(outFile);
+                out.write(bytes);
+                out.flush();
+                Intent scanIntent = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
+                scanIntent.setData(Uri.fromFile(outFile));
+                context.sendBroadcast(scanIntent);
+            }
+            Toast.makeText(context, ZaloStrings.tr(context, "qrSavedToast"), Toast.LENGTH_SHORT).show();
+        }
+        catch (Throwable t)
+        {
+            Log.e(LOG_TAG, "saveDonateQrToGallery failed", t);
+            Toast.makeText(context, ZaloStrings.tr(context, "qrSaveFailedToast"), Toast.LENGTH_SHORT).show();
+        }
+        finally
+        {
+            if (out != null)
+            {
+                try
+                {
+                    out.close();
+                }
+                catch (Throwable ignored)
+                {
+                }
+            }
+        }
+    }
+
+    private static void copyDonateAccount(Context context)
+    {
+        try
+        {
+            ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null)
+            {
+                ClipData clip = ClipData.newPlainText("STK", DONATE_ACCOUNT_NUMBER);
+                cm.setPrimaryClip(clip);
+                Toast.makeText(context, ZaloStrings.tr(context, "accountCopiedToast"), Toast.LENGTH_SHORT).show();
+            }
+        }
+        catch (Throwable t)
+        {
+            Log.e(LOG_TAG, "copyDonateAccount failed", t);
+        }
+    }
+
+    public static void onMainTabViewEnter(Object mainTabView)
+    {
+        if (mainTabView != null)
+        {
+            MAIN_TAB_VIEW_ENTER.set(new WeakReference<Object>(mainTabView));
         }
         else
         {
-            banner.setVisibility(View.GONE);
+            MAIN_TAB_VIEW_ENTER.remove();
         }
-        RESTART_VIEWS.add(new WeakReference<View>(banner));
-        return banner;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void onMainTabViewCreated(final View rootView)
+    {
+        Object saved = MAIN_TAB_VIEW_ENTER.get();
+        MAIN_TAB_VIEW_ENTER.remove();
+        if (rootView == null || (saved instanceof WeakReference) == false)
+        {
+            return;
+        }
+        final WeakReference<Object> mainTabRef = (WeakReference<Object>) saved;
+        rootView.post(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                try
+                {
+                    View messageTab = findMessageTabView(rootView);
+                    if (messageTab == null)
+                    {
+                        return;
+                    }
+                    messageTab.setLongClickable(true);
+                    messageTab.setOnLongClickListener(new View.OnLongClickListener()
+                    {
+                        @Override
+                        public boolean onLongClick(View v)
+                        {
+                            Object hostObj = mainTabRef.get();
+                            return openSettingsFromMainTab(hostObj);
+                        }
+                    });
+                }
+                catch (Throwable t)
+                {
+                    Log.e(LOG_TAG, "onMainTabViewCreated shortcut failed", t);
+                }
+            }
+        });
+    }
+
+    private static View findMessageTabView(View root)
+    {
+        if (root == null)
+        {
+            return null;
+        }
+        ArrayList<View> tabViews = new ArrayList<View>();
+        collectTabMainViews(root, tabViews);
+        if (tabViews.isEmpty() == true)
+        {
+            return null;
+        }
+        for (int i = 0; i < tabViews.size(); i = i + 1)
+        {
+            View tv = tabViews.get(i);
+            if (tv == null)
+            {
+                continue;
+            }
+            CharSequence cd = tv.getContentDescription();
+            if (cd != null)
+            {
+                String lower = cd.toString().toLowerCase(Locale.ROOT);
+                if (lower.contains("tin nhắn") == true || lower.contains("message") == true)
+                {
+                    return tv;
+                }
+            }
+            int id = tv.getId();
+            if (id != View.NO_ID)
+            {
+                try
+                {
+                    String entry = tv.getResources().getResourceEntryName(id);
+                    if (entry != null)
+                    {
+                        String lowerEntry = entry.toLowerCase(Locale.ROOT);
+                        if (lowerEntry.contains("message") == true || lowerEntry.contains("msg") == true)
+                        {
+                            return tv;
+                        }
+                    }
+                }
+                catch (Throwable ignored)
+                {
+                }
+            }
+        }
+        return tabViews.get(0);
+    }
+
+    private static void collectTabMainViews(View view, List<View> out)
+    {
+        if (view == null)
+        {
+            return;
+        }
+        String className = view.getClass().getName();
+        if (TAB_MAIN_VIEW_CLASS.equals(className) == true)
+        {
+            out.add(view);
+            return;
+        }
+        if ((view instanceof ViewGroup) == true)
+        {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i = i + 1)
+            {
+                collectTabMainViews(group.getChildAt(i), out);
+            }
+        }
+    }
+
+    private static boolean openSettingsFromMainTab(Object mainTabInstance)
+    {
+        if (mainTabInstance == null)
+        {
+            return false;
+        }
+        try
+        {
+            SettingsRegistry.ensureRegistered();
+            ClassLoader loader = mainTabInstance.getClass().getClassLoader();
+            if (loader == null)
+            {
+                Context ctx = ZaloSignatureBypass.getAppContext();
+                if (ctx != null)
+                {
+                    loader = ctx.getClassLoader();
+                }
+            }
+            String activityHostFieldName = getMeta("activityHostField");
+            String openView3MethodName = getMeta("openView3Method");
+            if (activityHostFieldName == null || openView3MethodName == null || loader == null)
+            {
+                return false;
+            }
+            Field hostField = findFieldInHierarchy(mainTabInstance.getClass(), activityHostFieldName);
+            if (hostField == null)
+            {
+                return false;
+            }
+            hostField.setAccessible(true);
+            Object activityHost = hostField.get(mainTabInstance);
+            if (activityHost == null)
+            {
+                return false;
+            }
+            Method openView3 = activityHost.getClass().getMethod(openView3MethodName, Class.class, Bundle.class, int.class);
+            sIsOpening = true;
+            Class<?> settingV2Class = Class.forName(SETTING_V2_CLASS, false, loader);
+            openView3.invoke(activityHost, settingV2Class, null, Integer.valueOf(1));
+            return true;
+        }
+        catch (Throwable t)
+        {
+            sIsOpening = false;
+            Log.e(LOG_TAG, "openSettingsFromMainTab failed", t);
+        }
+        return false;
     }
 
     private static void attachRestartButtonToActionBar(Object actionBar, final Context context)

@@ -1988,7 +1988,7 @@ public final class TextReactionStickerHelper
             String contentId = String.valueOf(System.currentTimeMillis());
             try
             {
-                Class<?> e520Cls = Class.forName("e520");
+                Class<?> e520Cls = Class.forName("no20");
                 Method cacheMethod = e520Cls.getMethod("a", String.class, boolean.class);
                 Object i40Obj = cacheMethod.invoke(null, local, Boolean.FALSE);
                 if (i40Obj != null)
@@ -2026,7 +2026,7 @@ public final class TextReactionStickerHelper
                 height = 240;
             }
 
-            Class<?> cg4Cls = Class.forName("cg4");
+            Class<?> cg4Cls = Class.forName("go4");
             java.lang.reflect.Constructor<?> cg4Ctor = cg4Cls.getDeclaredConstructor(
                 int.class, String.class, String.class, String.class, String.class, String.class, String.class
             );
@@ -2042,10 +2042,10 @@ public final class TextReactionStickerHelper
             Method serializeMethod = cg4Cls.getMethod("j");
             serializeMethod.invoke(cg4Obj);
 
-            Class<?> p7oCls = Class.forName("p7o");
+            Class<?> p7oCls = Class.forName("lmo");
             Object p7oObj = p7oCls.getDeclaredConstructor().newInstance();
 
-            Class<?> lmnCls = Class.forName("lmn");
+            Class<?> lmnCls = Class.forName("b1o");
             java.lang.reflect.Constructor<?> lmnCtor = null;
             java.lang.reflect.Constructor<?>[] ctors = lmnCls.getDeclaredConstructors();
             for (int i = 0; i < ctors.length; i = i + 1)
@@ -2065,7 +2065,7 @@ public final class TextReactionStickerHelper
             lmnCtor.setAccessible(true);
             Object lmnObj = lmnCtor.newInstance(chatUid, cachedPath, Integer.valueOf(23), cg4Obj, p7oObj);
 
-            Class<?> h8oCls = Class.forName("h8o");
+            Class<?> h8oCls = Class.forName("bno");
             Method sendMethod = null;
             Method[] methods = h8oCls.getMethods();
             for (int i = 0; i < methods.length; i = i + 1)

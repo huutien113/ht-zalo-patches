@@ -28,6 +28,7 @@ import io.github.huutien113.patches.zalo.shared.methodLocalCount
 import io.github.huutien113.patches.zalo.shared.methodUsesFieldName
 
 private const val TAB_ME_TYPE = "Lcom/zing/zalo/ui/maintab/me/TabMeView;"
+private const val MAIN_TAB_VIEW_TYPE = "Lcom/zing/zalo/ui/maintab/MainTabView;"
 private const val SETTING_V2_TYPE = "Lcom/zing/zalo/ui/settings/SettingV2View;"
 private const val SETTING_PRIVATE_V2_TYPE = "Lcom/zing/zalo/ui/settings/SettingPrivateV2View;"
 private const val ZDS_ACTION_BAR_TYPE = "Lcom/zing/zalo/zdesign/component/header/ZdsActionBar;"
@@ -477,5 +478,40 @@ val settingsPatch = bytecodePatch(
         injectSettingsMeta("getViewManagerMethod", getViewManagerMethodName!!)
         injectSettingsMeta("zaloViewManagerClass", descriptorToClassName(zaloViewManagerType!!))
         injectSettingsMeta("openView4Method", openView4MethodName!!)
+
+        val mainTabMutable = mutableClassDefBy(MAIN_TAB_VIEW_TYPE)
+        var exactMainOnCreateView: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod? = null
+        var fallbackMainOnCreateView: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod? = null
+        for (m in mainTabMutable.methods) {
+            if (AccessFlags.STATIC.isSet(m.accessFlags) == false &&
+                m.returnType == "Landroid/view/View;" &&
+                m.parameterTypes.size == 3 &&
+                m.parameterTypes[0].toString() == "Landroid/view/LayoutInflater;" &&
+                m.parameterTypes[1].toString() == "Landroid/view/ViewGroup;" &&
+                m.parameterTypes[2].toString() == "Landroid/os/Bundle;" &&
+                m.implementation != null
+            ) {
+                if (fallbackMainOnCreateView == null) {
+                    fallbackMainOnCreateView = m
+                }
+                if (methodHasAllStrings(m, listOf("onCreateView")) == true) {
+                    exactMainOnCreateView = m
+                    break
+                }
+            }
+        }
+        val targetMainOnCreateView = exactMainOnCreateView ?: fallbackMainOnCreateView
+            ?: error("MainTabView.onCreateView method not found")
+        targetMainOnCreateView.addInstructions(
+            0,
+            "invoke-static/range {p0 .. p0}, $SETTINGS_BRIDGE_CLASS->onMainTabViewEnter(Ljava/lang/Object;)V",
+        )
+        addBeforeAllObjectReturns(targetMainOnCreateView) { reg ->
+            if (reg <= 15) {
+                "invoke-static {v$reg}, $SETTINGS_BRIDGE_CLASS->onMainTabViewCreated(Landroid/view/View;)V"
+            } else {
+                "invoke-static/range {v$reg .. v$reg}, $SETTINGS_BRIDGE_CLASS->onMainTabViewCreated(Landroid/view/View;)V"
+            }
+        }
     }
 }

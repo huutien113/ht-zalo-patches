@@ -125,6 +125,7 @@ public final class ZaloConfig
     public static final String KEY_HIDE_PROMO_ZSTYLE = "hide_promo_zstyle";
     public static final String KEY_HIDE_PROMO_BA = "hide_promo_ba";
     public static final String KEY_HIDE_ONLINE_PRIVATELY = "hide_online_status_privately";
+    public static final String KEY_PAUSE_ALL_PATCHES = "ht_pause_all_patches";
 
     private static final CopyOnWriteArrayList<OnConfigChangedListener> LISTENERS = new CopyOnWriteArrayList<OnConfigChangedListener>();
     private static volatile boolean sRestartRequired = false;
@@ -178,12 +179,67 @@ public final class ZaloConfig
         return target.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
+    private static boolean shouldBypassPause(String key)
+    {
+        if (key == null)
+        {
+            return false;
+        }
+        if (KEY_PAUSE_ALL_PATCHES.equals(key) == true)
+        {
+            return true;
+        }
+        if ("rich_text_toolbar_open".equals(key) == true)
+        {
+            return true;
+        }
+        if ("ht_language".equals(key) == true)
+        {
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean isPaused()
+    {
+        SharedPreferences sp = prefs(null);
+        if (sp == null)
+        {
+            return false;
+        }
+        return sp.getBoolean(KEY_PAUSE_ALL_PATCHES, false);
+    }
+
+    public static boolean isPaused(Context context)
+    {
+        SharedPreferences sp = prefs(context);
+        if (sp == null)
+        {
+            return false;
+        }
+        return sp.getBoolean(KEY_PAUSE_ALL_PATCHES, false);
+    }
+
+    public static boolean getBooleanRaw(Context context, String key, boolean defaultValue)
+    {
+        SharedPreferences sp = prefs(context);
+        if (sp == null)
+        {
+            return defaultValue;
+        }
+        return sp.getBoolean(key, defaultValue);
+    }
+
     public static boolean getBoolean(String key, boolean defaultValue)
     {
         SharedPreferences sp = prefs(null);
         if (sp == null)
         {
             return defaultValue;
+        }
+        if (shouldBypassPause(key) == false && sp.getBoolean(KEY_PAUSE_ALL_PATCHES, false) == true)
+        {
+            return false;
         }
         return sp.getBoolean(key, defaultValue);
     }
@@ -194,6 +250,10 @@ public final class ZaloConfig
         if (sp == null)
         {
             return defaultValue;
+        }
+        if (shouldBypassPause(key) == false && sp.getBoolean(KEY_PAUSE_ALL_PATCHES, false) == true)
+        {
+            return false;
         }
         return sp.getBoolean(key, defaultValue);
     }
@@ -231,6 +291,10 @@ public final class ZaloConfig
         {
             return defaultValue;
         }
+        if (shouldBypassPause(key) == false && sp.getBoolean(KEY_PAUSE_ALL_PATCHES, false) == true)
+        {
+            return defaultValue;
+        }
         return sp.getInt(key, defaultValue);
     }
 
@@ -238,6 +302,10 @@ public final class ZaloConfig
     {
         SharedPreferences sp = prefs(context);
         if (sp == null)
+        {
+            return defaultValue;
+        }
+        if (shouldBypassPause(key) == false && sp.getBoolean(KEY_PAUSE_ALL_PATCHES, false) == true)
         {
             return defaultValue;
         }
@@ -277,6 +345,10 @@ public final class ZaloConfig
         {
             return defaultValue;
         }
+        if (shouldBypassPause(key) == false && sp.getBoolean(KEY_PAUSE_ALL_PATCHES, false) == true)
+        {
+            return defaultValue;
+        }
         return sp.getLong(key, defaultValue);
     }
 
@@ -284,6 +356,10 @@ public final class ZaloConfig
     {
         SharedPreferences sp = prefs(context);
         if (sp == null)
+        {
+            return defaultValue;
+        }
+        if (shouldBypassPause(key) == false && sp.getBoolean(KEY_PAUSE_ALL_PATCHES, false) == true)
         {
             return defaultValue;
         }
@@ -320,6 +396,10 @@ public final class ZaloConfig
     {
         SharedPreferences sp = prefs(null);
         if (sp == null)
+        {
+            return defaultValue;
+        }
+        if (shouldBypassPause(key) == false && sp.getBoolean(KEY_PAUSE_ALL_PATCHES, false) == true)
         {
             return defaultValue;
         }

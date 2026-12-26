@@ -231,7 +231,7 @@ public final class OfficialAccountsHelper
             Method lookup = sProfileCacheMethod;
             if (lookup == null)
             {
-                Class<?> cls = Class.forName("aak");
+                Class<?> cls = Class.forName("ank");
                 lookup = cls.getMethod("l", String.class);
                 sProfileCacheMethod = lookup;
             }
@@ -272,7 +272,7 @@ public final class OfficialAccountsHelper
             Class<?> cls = sConversationRowClass;
             if (cls == null)
             {
-                cls = Class.forName("g74");
+                cls = Class.forName("gf4");
                 sConversationRowClass = cls;
             }
             return cls.isInstance(item);

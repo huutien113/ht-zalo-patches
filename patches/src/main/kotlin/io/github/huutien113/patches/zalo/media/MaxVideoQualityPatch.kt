@@ -32,8 +32,7 @@ val maxVideoQualityPatch = bytecodePatch(
         val configMutClass = mutableClassDefBy(VIDEO_CONFIG_TYPE)
         var hooked = false
         for (m in configMutClass.methods) {
-            if (m.name == "c" &&
-                AccessFlags.PUBLIC.isSet(m.accessFlags) == true &&
+            if (AccessFlags.PUBLIC.isSet(m.accessFlags) == true &&
                 AccessFlags.FINAL.isSet(m.accessFlags) == true &&
                 m.returnType == "V" &&
                 m.parameterTypes.isEmpty() == true &&
@@ -54,7 +53,7 @@ val maxVideoQualityPatch = bytecodePatch(
                     }
                 }
                 if (replacedCount == 0) {
-                    error("MaxVideoQuality 3000000 bitrate clamp not found in VideoNativeCompressConfig.c()")
+                    continue
                 }
                 addBeforeAllVoidReturns(
                     m,
@@ -65,7 +64,7 @@ val maxVideoQualityPatch = bytecodePatch(
             }
         }
         if (hooked == false) {
-            error("MaxVideoQuality VideoNativeCompressConfig.c() not found")
+            error("MaxVideoQuality 3000000 bitrate clamp method not found in VideoNativeCompressConfig")
         }
     }
 }

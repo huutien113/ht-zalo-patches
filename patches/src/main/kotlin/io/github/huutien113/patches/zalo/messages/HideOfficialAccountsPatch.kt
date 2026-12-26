@@ -76,7 +76,7 @@ val hideOfficialAccountsPatch = bytecodePatch(
                     }
 
                     if (m.returnType == "V" &&
-                        m.parameterTypes.size == 4 &&
+                        m.parameterTypes.size >= 4 &&
                         m.parameterTypes[0].toString() == "Lcom/zing/zalo/control/ContactProfile;" &&
                         m.parameterTypes[2].toString() == "Z" &&
                         m.parameterTypes[3].toString() == "Z" &&

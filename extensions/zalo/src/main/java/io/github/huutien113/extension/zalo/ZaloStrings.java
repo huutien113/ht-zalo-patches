@@ -348,6 +348,21 @@ public final class ZaloStrings
         TRANS.put("restartRequiredBanner", new String[] { "Restart Zalo to apply recent changes.", "Cần khởi động lại Zalo để áp dụng các thay đổi vừa bật/tắt." });
         TRANS.put("restartNowShort", new String[] { "Restart", "Khởi động lại" });
         TRANS.put("versionFooter", new String[] { "HT Zalo Patches v1.4.5", "HT Zalo Patches v1.4.5" });
+
+        TRANS.put("optionsCategoryTitle", new String[] { "Options", "Tùy chọn" });
+        TRANS.put("optionsCategoryDesc", new String[] { "Pause patches or support the author", "Tạm dừng bản vá hoặc ủng hộ tác giả" });
+        TRANS.put("optionsSubCategoryTitle", new String[] { "Patch control", "Điều khiển bản vá" });
+        TRANS.put("pausePatchesTitle", new String[] { "Pause HT Zalo Patches", "Tạm dừng HT Zalo Patches" });
+        TRANS.put("pausePatchesDesc", new String[] { "Temporarily disable all patch features while keeping your saved settings", "Tạm ngưng mọi tính năng bản vá nhưng vẫn giữ nguyên cấu hình đã lưu" });
+        TRANS.put("pausedBannerMsg", new String[] { "HT Zalo Patches is paused. All features are temporarily disabled (settings are kept).", "Bạn đang tạm dừng HT Zalo Patches. Mọi tính năng đang tắt tạm thời (cấu hình vẫn được giữ nguyên)." });
+        TRANS.put("resumePatchesBtn", new String[] { "Re-enable HT Zalo Patches", "Bật lại HT Zalo Patches" });
+        TRANS.put("donateTitle", new String[] { "Buy the author a coffee", "Ủng hộ tác giả ly cafe" });
+        TRANS.put("donateAccountLabel", new String[] { "Techcombank • 16249999999999\nHUYNH HUU TIEN", "Techcombank • 16249999999999\nHUYNH HUU TIEN" });
+        TRANS.put("saveQrBtn", new String[] { "Save account QR", "Lưu tài khoản" });
+        TRANS.put("copyAccountBtn", new String[] { "Copy account number", "Sao chép STK" });
+        TRANS.put("qrSavedToast", new String[] { "Saved QR image to Pictures/HTZaloPatches", "Đã lưu mã QR vào Pictures/HTZaloPatches" });
+        TRANS.put("qrSaveFailedToast", new String[] { "Failed to save QR image", "Lưu mã QR thất bại" });
+        TRANS.put("accountCopiedToast", new String[] { "Copied account number: 16249999999999", "Đã sao chép STK: 16249999999999" });
     }
 
     private ZaloStrings()

@@ -2492,6 +2492,40 @@ public final class SettingsRegistry
             );
         }
 
+        ArrayList<FeatureItem> optionItems = new ArrayList<FeatureItem>();
+        optionItems.add(
+            new FeatureItem(
+                TYPE_SWITCH,
+                ZaloConfig.KEY_PAUSE_ALL_PATCHES,
+                ZaloStrings.tr(context, "pausePatchesTitle"),
+                ZaloStrings.tr(context, "pausePatchesDesc"),
+                false,
+                true,
+                null,
+                null,
+                null,
+                null,
+                new OnBooleanChanged()
+                {
+                    @Override
+                    public void onChanged(boolean value)
+                    {
+                        SettingsBridge.refreshRestartUi();
+                        SettingsBridge.refreshFeatureViews();
+                    }
+                }
+            )
+        );
+        ArrayList<SubCategory> optionSubs = new ArrayList<SubCategory>();
+        optionSubs.add(new SubCategory(ZaloStrings.tr(context, "optionsSubCategoryTitle"), optionItems));
+        categories.add(
+            new Category(
+                "options",
+                ZaloStrings.tr(context, "optionsCategoryTitle"),
+                ZaloStrings.tr(context, "optionsCategoryDesc"),
+                optionSubs
+            )
+        );
 
         return categories;
     }

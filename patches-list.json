@@ -18,54 +18,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -92,54 +47,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -166,54 +76,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -240,54 +105,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -314,54 +134,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -388,54 +163,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -462,54 +192,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -536,54 +221,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -610,54 +250,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -684,54 +279,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -768,54 +318,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -842,54 +347,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -916,54 +376,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -990,54 +405,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1064,54 +434,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1138,54 +463,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1212,54 +492,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1286,54 +521,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1360,54 +550,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1434,54 +579,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1508,54 +608,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1582,54 +637,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1656,54 +666,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1730,54 +695,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1804,54 +724,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1878,54 +753,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1952,54 +782,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2026,54 +811,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2100,54 +840,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2174,54 +869,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2248,54 +898,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2322,54 +927,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2396,54 +956,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2470,54 +985,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2544,54 +1014,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2618,54 +1043,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2692,54 +1072,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2766,54 +1101,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2840,54 +1130,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2914,54 +1159,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2988,54 +1188,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3062,54 +1217,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3136,54 +1246,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3210,54 +1275,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3284,54 +1304,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3358,54 +1333,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3432,54 +1362,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3506,54 +1391,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3580,54 +1420,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3654,54 +1449,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3728,54 +1478,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3802,54 +1507,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3876,54 +1536,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3950,54 +1565,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4024,54 +1594,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4098,54 +1623,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4172,54 +1652,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4246,54 +1681,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4320,54 +1710,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4394,54 +1739,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4468,54 +1768,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4542,54 +1797,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4616,54 +1826,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4690,54 +1855,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
@@ -4764,54 +1884,9 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.09.01",
+              "version": "26.12.02",
               "versionCodes": {
-                "ARM64_V8A": 260901903
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.01",
-              "versionCodes": {
-                "ARM64_V8A": 261001905
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.10.02",
-              "versionCodes": {
-                "ARM64_V8A": 261002901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.01",
-              "versionCodes": {
-                "ARM64_V8A": 261101901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.11.02",
-              "versionCodes": {
-                "ARM64_V8A": 261102901
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "26.12.01",
-              "versionCodes": {
-                "ARM64_V8A": 261201901
+                "ARM64_V8A": 261202903
               },
               "isExperimental": false,
               "minSdk": null,
